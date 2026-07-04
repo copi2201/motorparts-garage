@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jasa Teknisi | MotoParts Garage</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        .teknisi-banner {
+            position: relative;
+            border-radius: 18px;
+            overflow: hidden;
+            padding: 70px 40px;
+            background:
+                linear-gradient(135deg, rgba(224,31,50,0.25), rgba(0,0,0,0.85)),
+                repeating-linear-gradient(45deg, #1a1a1a, #1a1a1a 10px, #161616 10px, #161616 20px);
+            border: 1px solid var(--line, #2b2b2b);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .teknisi-banner .label-tag {
+            margin-bottom: 16px;
+        }
+
+        .teknisi-banner h1 {
+            font-family: var(--font-display, inherit);
+            font-size: clamp(1.8rem, 4vw, 2.6rem);
+            font-weight: 800;
+            color: #fff;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+            line-height: 1.2;
+        }
+
+        .teknisi-banner h1 span { color: #e01f32; }
+
+        .teknisi-banner p {
+            color: #bbb;
+            max-width: 560px;
+            margin: 0 auto;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .teknisi-banner-icons {
+            display: flex;
+            justify-content: center;
+            gap: 28px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .teknisi-banner-icons div {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: #999;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .teknisi-banner-icons i {
+            font-size: 1.4rem;
+            color: #e01f32;
+        }
+
+        /* Pilihan layanan sebagai kartu, bukan select polos */
+        .layanan-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 6px;
+        }
+
+        .layanan-card {
+            border: 1px solid var(--line, #2b2b2b);
+            border-radius: 12px;
+            padding: 18px 16px;
+            cursor: pointer;
+            background: #141414;
+            transition: 0.18s;
+            text-align: left;
+        }
+
+        .layanan-card:hover { border-color: #555; }
+
+        .layanan-card.active {
+            border-color: #e01f32;
+            background: rgba(224,31,50,0.08);
+        }
+
+        .layanan-card i {
+            font-size: 1.3rem;
+            color: #e01f32;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .layanan-card .layanan-name {
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #fff;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .layanan-card .layanan-desc {
+            font-size: 0.72rem;
+            color: #888;
+            line-height: 1.4;
+        }
+
+        .layanan-error {
+            display: none;
+            color: #e01f32;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        .barang-note {
+            margin-top: 16px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: rgba(224,31,50,0.07);
+            border: 1px solid rgba(224,31,50,0.25);
+            font-size: 0.8rem;
+            color: #ccc;
+            line-height: 1.6;
+        }
+
+        .barang-note a { color: #e01f32; font-weight: 600; }
+
+        /* ===== FIX: input type="date" & type="time" tidak kelihatan di tema gelap ===== */
+        .form-group input[type="date"],
+        .form-group input[type="time"] {
+            color-scheme: dark; /* bikin browser pakai palet gelap utk kalender & jam popup */
+            color: #fff;
+        }
+
+        .form-group input[type="date"]::-webkit-calendar-picker-indicator,
+        .form-group input[type="time"]::-webkit-calendar-picker-indicator {
+            filter: invert(1) brightness(1.4);
+            cursor: pointer;
+        }
+
+        .form-group input[type="date"]::-webkit-datetime-edit,
+        .form-group input[type="time"]::-webkit-datetime-edit {
+            color: #fff;
+        }
+
+        .form-group input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+        .form-group input[type="time"]::-webkit-datetime-edit-fields-wrapper {
+            color: #fff;
+        }
+
+        .form-group input[type="date"]::-webkit-datetime-edit-text,
+        .form-group input[type="date"]::-webkit-datetime-edit-month-field,
+        .form-group input[type="date"]::-webkit-datetime-edit-day-field,
+        .form-group input[type="date"]::-webkit-datetime-edit-year-field,
+        .form-group input[type="time"]::-webkit-datetime-edit-text,
+        .form-group input[type="time"]::-webkit-datetime-edit-hour-field,
+        .form-group input[type="time"]::-webkit-datetime-edit-minute-field,
+        .form-group input[type="time"]::-webkit-datetime-edit-ampm-field {
+            color: #fff;
+        }
+
+        /* Firefox: input date/time ikut color-scheme di atas, biasanya cukup */
+    </style>
+</head>
+
+<body>
+
+<!-- ===== NAVBAR (dirender otomatis oleh renderNavbar() di main.js) ===== -->
+<nav class="navbar">
+    <div class="container">
+        <a href="home-user.html" class="nav-logo">MOTO<span>PARTS</span> GARAGE</a>
+        <ul class="nav-links"><!-- diisi renderNavbar() --></ul>
+        <div class="nav-right"><!-- diisi renderNavbar() --></div>
+    </div>
+</nav>
+
+<section class="page-wrap">
+<div class="container">
+
+    <!-- ================= BANNER ================= -->
+    <div class="teknisi-banner">
+        <span class="label-tag">Jasa Teknisi</span>
+        <h1>Pesan Teknisi ke <span>Lokasi Anda</span></h1>
+        <p>
+            Servis motor tanpa perlu repot ke bengkel. Teknisi kami datang langsung ke rumah
+            atau lokasi kamu, lengkap dengan sparepart asli dari katalog MotoParts Garage.
+        </p>
+
+        <div class="teknisi-banner-icons">
+            <div><i class="fa-solid fa-screwdriver-wrench"></i> Teknisi Berpengalaman</div>
+            <div><i class="fa-solid fa-truck-fast"></i> Datang ke Lokasi</div>
+            <div><i class="fa-solid fa-box-open"></i> Sparepart Original</div>
+            <div><i class="fa-solid fa-shield-halved"></i> Garansi Pengerjaan</div>
+        </div>
+    </div>
+
+    <h2 class="section-title" style="font-size:1.4rem;">Form Reservasi Teknisi</h2>
+    <p class="section-sub">Isi data di bawah, teknisi kami akan konfirmasi jadwal lewat WhatsApp.</p>
+
+    <div class="form-card" style="margin-top:25px;">
+
+        <!-- ================= DATA DIRI ================= -->
+        <h3 class="form-card-title"><i class="fa-solid fa-user"></i> Data Pemesan</h3>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="namaPemesan">Nama Lengkap</label>
+                <input type="text" id="namaPemesan" placeholder="Nama Lengkap">
+            </div>
+
+            <div class="form-group">
+                <label for="noWa">Nomor WhatsApp</label>
+                <input type="tel" id="noWa" placeholder="08xxxxxxxxxx">
+            </div>
+
+            <div class="form-group full">
+                <label for="kendaraan">Jenis Kendaraan / Plat Nomor</label>
+                <input type="text" id="kendaraan" placeholder="Contoh: Honda Vario 125 — L 1234 ABC">
+            </div>
+        </div>
+
+        <hr style="margin:30px 0;border-color:#2b2b2b;">
+
+        <!-- ================= PILIH LAYANAN ================= -->
+        <h3 class="form-card-title"><i class="fa-solid fa-list-check"></i> Pilih Layanan</h3>
+
+        <div class="layanan-grid" id="layananGrid">
+            <div class="layanan-card" data-value="Servis Ringan">
+                <i class="fa-solid fa-wrench"></i>
+                <div class="layanan-name">Servis Ringan</div>
+                <div class="layanan-desc">Pengecekan umum & penyetelan komponen dasar.</div>
+            </div>
+
+            <div class="layanan-card" data-value="Ganti Oli">
+                <i class="fa-solid fa-oil-can"></i>
+                <div class="layanan-name">Ganti Oli</div>
+                <div class="layanan-desc">Penggantian oli mesin sesuai rekomendasi pabrikan.</div>
+            </div>
+
+            <div class="layanan-card" data-value="Tune Up">
+                <i class="fa-solid fa-gauge-high"></i>
+                <div class="layanan-name">Tune Up</div>
+                <div class="layanan-desc">Penyetelan menyeluruh agar performa motor optimal.</div>
+            </div>
+
+            <div class="layanan-card" data-value="Pasang Sparepart">
+                <i class="fa-solid fa-gears"></i>
+                <div class="layanan-name">Pasang Sparepart</div>
+                <div class="layanan-desc">Pemasangan sparepart yang sudah/akan kamu beli.</div>
+            </div>
+
+            <div class="layanan-card" data-value="Pemeriksaan Mesin">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <div class="layanan-name">Pemeriksaan Mesin</div>
+                <div class="layanan-desc">Diagnosa masalah mesin sebelum tindakan lanjutan.</div>
+            </div>
+        </div>
+
+        <p class="layanan-error" id="layananError">Silakan pilih minimal satu layanan.</p>
+
+        <!-- ================= SEKALIAN BELI BARANG ================= -->
+        <div class="barang-note">
+            <i class="fa-solid fa-circle-info"></i>
+            Mau sekalian beli sparepart? Belanja dulu di <a href="katalog-user.html">Katalog</a>,
+            lalu tulis nama produknya di kolom keluhan/catatan di bawah — teknisi akan bawa
+            sparepart yang kamu beli saat datang ke lokasi.
+        </div>
+
+        <hr style="margin:30px 0;border-color:#2b2b2b;">
+
+        <!-- ================= JADWAL ================= -->
+        <h3 class="form-card-title"><i class="fa-solid fa-calendar-days"></i> Jadwal Kunjungan</h3>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="tanggalReservasi">Pilih Tanggal</label>
+                <input type="date" id="tanggalReservasi">
+            </div>
+
+            <div class="form-group">
+                <label for="jamReservasi">Pilih Jam</label>
+                <input type="time" id="jamReservasi">
+            </div>
+
+            <div class="form-group full">
+                <label for="alamatReservasi">Alamat Lengkap</label>
+                <textarea id="alamatReservasi" placeholder="Tulis alamat lengkap lokasi servis"></textarea>
+            </div>
+
+            <div class="form-group full">
+                <label for="keluhanReservasi">Keluhan Kendaraan</label>
+                <textarea id="keluhanReservasi" placeholder="Contoh: motor bunyi kasar saat digas, mau ganti oli + cek rem"></textarea>
+            </div>
+        </div>
+
+        <p class="layanan-error" id="formError">Mohon lengkapi semua data sebelum mengirim reservasi.</p>
+
+        <div style="margin-top:30px;">
+            <button class="btn-checkout" id="btnKirimReservasi">
+                <i class="fa-brands fa-whatsapp"></i> Kirim Reservasi ke WhatsApp
+            </button>
+        </div>
+
+    </div>
+
+</div>
+</section>
+
+<!-- ===== TOAST (dipakai showToast() dari main.js) ===== -->
+<div class="toast" id="toast">
+    <div class="toast-dot"></div>
+    <span id="toast-text"></span>
+</div>
+
+<footer>
+    <div class="container">
+        <div class="footer-bottom">
+            <span class="footer-copy">© 2025 MotoParts Garage. Dibuat untuk para bikers Indonesia 🇮🇩</span>
+            <span class="footer-copy">Surabaya, Jawa Timur</span>
+        </div>
+    </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+(function () {
+
+    // Nomor WhatsApp tujuan reservasi — ganti dengan nomor admin/bengkel asli
+    const WA_NUMBER = "6285837856279";
+
+    const layananCards = document.querySelectorAll(".layanan-card");
+    let selectedLayanan = [];
+
+    layananCards.forEach((card) => {
+        card.addEventListener("click", () => {
+            const val = card.dataset.value;
+            card.classList.toggle("active");
+
+            if (card.classList.contains("active")) {
+                selectedLayanan.push(val);
+            } else {
+                selectedLayanan = selectedLayanan.filter((v) => v !== val);
+            }
+
+            document.getElementById("layananError").style.display = "none";
+        });
+    });
+
+    // Prefill nama & WA dari akun yang login, kalau ada
+    document.addEventListener("DOMContentLoaded", () => {
+        if (typeof getUser === "function") {
+            const user = getUser();
+            if (user && user.name) {
+                document.getElementById("namaPemesan").value = user.name;
+            }
+        }
+    });
+
+    function isFormValid() {
+        const fields = ["namaPemesan", "noWa", "kendaraan", "tanggalReservasi", "jamReservasi", "alamatReservasi", "keluhanReservasi"];
+        return fields.every((id) => document.getElementById(id).value.trim() !== "");
+    }
+
+    function formatTanggal(value) {
+        if (!value) return "-";
+        const [y, m, d] = value.split("-");
+        const bulan = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+        return `${d} ${bulan[Number(m) - 1]} ${y}`;
+    }
+
+    document.getElementById("btnKirimReservasi").addEventListener("click", () => {
+        const layananError = document.getElementById("layananError");
+        const formError = document.getElementById("formError");
+
+        if (selectedLayanan.length === 0) {
+            layananError.style.display = "block";
+            layananError.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+        }
+        layananError.style.display = "none";
+
+        if (!isFormValid()) {
+            formError.style.display = "block";
+            formError.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+        }
+        formError.style.display = "none";
+
+        const nama     = document.getElementById("namaPemesan").value.trim();
+        const noWa     = document.getElementById("noWa").value.trim();
+        const kendaraan = document.getElementById("kendaraan").value.trim();
+        const tanggal  = formatTanggal(document.getElementById("tanggalReservasi").value);
+        const jam      = document.getElementById("jamReservasi").value;
+        const alamat   = document.getElementById("alamatReservasi").value.trim();
+        const keluhan  = document.getElementById("keluhanReservasi").value.trim();
+
+        // Simpan reservasi ke localStorage, biar bisa dipakai halaman riwayat/admin nanti
+        const reservasi = {
+            kodeReservasi: "TKN" + Date.now().toString().slice(-8),
+            tanggalInput: new Date().toLocaleString("id-ID"),
+            nama, noWa, kendaraan,
+            layanan: selectedLayanan,
+            tanggal, jam, alamat, keluhan,
+            status: "Menunggu Konfirmasi"
+        };
+
+        let reservasiList = [];
+        try {
+            reservasiList = JSON.parse(localStorage.getItem("teknisi_reservasi")) || [];
+        } catch (e) {
+            reservasiList = [];
+        }
+        reservasiList.unshift(reservasi);
+        localStorage.setItem("teknisi_reservasi", JSON.stringify(reservasiList));
+
+        // Susun pesan WhatsApp
+        const pesan =
+`Halo MotoParts Garage, saya mau reservasi teknisi:
+
+Nama: ${nama}
+No. WA: ${noWa}
+Kendaraan: ${kendaraan}
+
+Layanan: ${selectedLayanan.join(", ")}
+Tanggal: ${tanggal}
+Jam: ${jam} WIB
+Alamat: ${alamat}
+
+Keluhan:
+${keluhan}`;
+
+        const waUrl = `https://wa.me/${6285837856279}?text=${encodeURIComponent(pesan)}`;
+
+        if (typeof showToast === "function") {
+            showToast("Reservasi tersimpan! Mengarahkan ke WhatsApp...", "ok");
+        }
+
+        setTimeout(() => {
+            window.open(waUrl, "_blank");
+        }, 600);
+    });
+
+})();
+</script>
+
+</body>
+</html>

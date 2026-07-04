@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edukasi & Blog — MotoParts Garage</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">MOTO<span>PARTS</span> GARAGE</a>
+
+    <ul class="nav-links">
+      <li><a href="index.html">Home</a></li>
+      <li><a href="katalog.html">Katalog</a></li>
+      <li><a href="arsip-artikel.html" class="active">Artikel</a></li>
+      <li><a href="keranjang.html">Keranjang</a></li>
+      <li><a href="dashboard.html">Admin</a></li>
+    </ul>
+
+    <div class="nav-right">
+      <div class="nav-cart" onclick="toggleCart()" title="Keranjang">
+        🛒
+        <div class="cart-count">0</div>
+      </div>
+      <a href="login.html" class="btn btn-ghost btn-sm">Masuk</a>
+      <a href="register.html" class="btn btn-primary btn-sm">Daftar</a>
+    </div>
+  </div>
+</nav>
+
+<section class="section" style="padding-top: 140px; min-height: 60vh;">
+  <div class="container">
+    <div class="label-tag">Edukasi</div>
+    <h2 class="section-title">Arsip Artikel & Blog</h2>
+    <p class="section-sub">Temukan tips perawatan, panduan modifikasi, dan informasi seputar dunia roda dua di sini.</p>
+    
+    <div class="art-grid" style="margin-top: 40px;">
+      
+      <a href="detail-artikel.html?id=1" class="art-card">
+        <div class="art-img-placeholder">
+          <img src="img/artikel/oli-ganti.jpg" alt="Kapan ganti oli motor"
+            style="width:100%;height:100%;object-fit:cover;"
+            onerror="this.parentElement.innerHTML='img/artikel/oli-ganti.jpg'"
+          />
+        </div>
+        <div class="art-body">
+          <div class="art-tag">Tune-up</div>
+          <div class="art-title">Kapan Waktu yang Tepat untuk Ganti Oli Mesin Motor Kamu?</div>
+          <div class="art-meta">
+            <span>12 Mei 2025</span> · <span>4 menit baca</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="detail-artikel.html?id=2" class="art-card">
+        <div class="art-img-placeholder">
+          <img src="img/artikel/modif-matic.jpg" alt="Modifikasi matic"
+            style="width:100%;height:100%;object-fit:cover;"
+            onerror="this.parentElement.innerHTML='img/artikel/modif-matic.jpg'"
+          />
+        </div>
+        <div class="art-body">
+          <div class="art-tag">Performa</div>
+          <div class="art-title">5 Modifikasi Ringan Buat Motor Matic Makin Responsif</div>
+          <div class="art-meta">
+            <span>8 Mei 2025</span> · <span>6 menit baca</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="detail-artikel.html?id=3" class="art-card">
+        <div class="art-img-placeholder">
+          <img src="img/artikel/aki-tekor.jpg" alt="Aki tekor"
+            style="width:100%;height:100%;object-fit:cover;"
+            onerror="this.parentElement.innerHTML='img/artikel/aki-tekor.jpg'"
+          />
+        </div>
+        <div class="art-body">
+          <div class="art-tag">Listrik</div>
+          <div class="art-title">Aki Motor Sering Tekor? Ini Penyebab dan Cara Atasinya</div>
+          <div class="art-meta">
+            <span>3 Mei 2025</span> · <span>5 menit baca</span>
+          </div>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 MotoParts Garage. Dibuat untuk para bikers Indonesia 🇮🇩</span>
+      <span class="footer-copy">Surabaya, Jawa Timur</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+.page-header{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    margin-bottom:30px;
+
+}
+
+table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    background:#161B22;
+
+    border-radius:12px;
+
+    overflow:hidden;
+
+}
+
+thead{
+
+    background:#E53935;
+
+}
+
+th{
+
+    padding:18px;
+
+    text-align:left;
+
+}
+
+td{
+
+    padding:18px;
+
+    border-bottom:1px solid #2B313C;
+
+}
+
+.edit{
+
+    background:#2196F3;
+
+    color:white;
+
+    border:none;
+
+    padding:8px 14px;
+
+    border-radius:6px;
+
+    cursor:pointer;
+
+}
+
+.hapus{
+
+    background:#E53935;
+
+    color:white;
+
+    border:none;
+
+    padding:8px 14px;
+
+    border-radius:6px;
+
+    cursor:pointer;
+
+    margin-left:8px;
+
+}
+
+tr:hover{
+
+    background:#1E2530;
+
+}

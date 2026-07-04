@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keranjang Belanja — MotoParts Garage</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ===== NAVBAR USER ===== -->
+<nav class="navbar">
+  <div class="container">
+    <a href="home-user.html" class="nav-logo">MOTO<span>PARTS</span> GARAGE</a>
+    <ul class="nav-links">
+      <li><a href="home-user.html">Home</a></li>
+      <li><a href="katalog.html">Katalog</a></li>
+      <li><a href="arsip-artikel.html">Artikel</a></li>
+      <li><a href="riwayat.html">Riwayat</a></li>
+      <li><a href="keranjang.html" class="active">Keranjang</a></li>
+    </ul>
+    <div class="nav-right">
+      <div class="nav-cart" onclick="toggleCart()" title="Keranjang">
+        🛒
+        <div class="cart-count" style="display:none">0</div>
+      </div>
+      <div class="nav-user">
+        <span class="nav-user-name" id="nav-user-name">User</span>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="doLogout()">Keluar</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HALAMAN KERANJANG ===== -->
+<section class="section" style="padding-top: 120px; min-height: 80vh;">
+  <div class="container">
+    <div class="label-tag">Order</div>
+    <h2 class="section-title">Keranjang Belanja</h2>
+    <p class="section-sub" id="cart-subtitle">Periksa produk yang ingin kamu beli.</p>
+
+    <!-- Grid: daftar produk + ringkasan -->
+    <div class="cart-page-grid" style="margin-top: 2.5rem;">
+
+      <!-- Kiri: daftar item -->
+      <div class="cart-page-items" id="cart-page-items">
+        <!-- Diisi JS -->
+      </div>
+
+      <!-- Kanan: ringkasan order -->
+      <div class="cart-page-summary" id="cart-page-summary" style="display:none;">
+        <div class="form-card">
+          <div class="form-card-title">Ringkasan Order</div>
+
+          <div class="summary-rows" id="summary-rows">
+            <!-- Diisi JS -->
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <div class="summary-total-row">
+            <span>Total</span>
+            <span class="summary-total-val" id="summary-total">Rp 0</span>
+          </div>
+
+          <div class="summary-divider"></div>
+
+          <!-- Kupon (UI saja, tidak fungsional) -->
+          <div style="margin-bottom: 1.25rem;">
+            <div class="label-tag" style="margin-bottom: 0.5rem;">Kupon</div>
+            <div style="display:flex; gap: 0.5rem;">
+              <input type="text" id="kupon-input" placeholder="Masukkan kode kupon"
+                style="flex:1; padding: 0.6rem 0.8rem; font-size:0.8rem;" />
+              <button class="btn btn-ghost btn-sm" onclick="applyKupon()"
+                style="white-space:nowrap;">Pakai</button>
+            </div>
+            <div id="kupon-msg" style="font-size:0.72rem; margin-top:0.4rem; color:var(--grey2);"></div>
+          </div>
+
+          <a href="#" class="btn-checkout" onclick="goCheckout(event)"
+            style="display:block; text-align:center; text-decoration:none;">
+            Lanjut ke Pembayaran →
+          </a>
+
+          <a href="katalog.html" style="display:block; text-align:center;
+            font-size:0.78rem; color:var(--grey); margin-top:1rem;">
+            ← Lanjut Belanja
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== CART DRAWER (mini, untuk ikon navbar) ===== -->
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-head">
+    <span class="cart-head-title">🛒 Keranjang</span>
+    <div class="cart-close" onclick="toggleCart()">✕</div>
+  </div>
+  <div class="cart-body" id="cart-body"></div>
+  <div class="cart-foot" id="cart-foot" style="display:none">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-val" id="cart-total">Rp 0</span>
+    </div>
+    <button class="btn-checkout" onclick="window.location.href='keranjang.html'">
+      Lihat Keranjang →
+    </button>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-text"></span>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container">
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 MotoParts Garage. Dibuat untuk para bikers Indonesia 🇮🇩</span>
+      <span class="footer-copy">Surabaya, Jawa Timur</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+  // ============================================
+  // RENDER HALAMAN KERANJANG
+  // ============================================
+  function renderCartPage() {
+    const items   = getCartItems();
+    const itemsEl = document.getElementById('cart-page-items');
+    const summEl  = document.getElementById('cart-page-summary');
+    const subEl   = document.getElementById('cart-subtitle');
+
+    if (items.length === 0) {
+      subEl.textContent = '';
+      itemsEl.innerHTML = `
+        <div class="cart-page-empty">
+          <div style="font-size:3.5rem; margin-bottom:1rem; opacity:0.3;">🛒</div>
+          <h3 style="font-family:var(--font-display); font-size:1.4rem; margin-bottom:0.5rem;">
+            Keranjang kamu kosong
+          </h3>
+          <p style="color:var(--grey2); font-size:0.85rem; margin-bottom:1.5rem;">
+            Yuk temukan sparepart terbaik untuk motor kamu!
+          </p>
+          <a href="katalog.html" class="btn btn-primary">Mulai Belanja</a>
+        </div>
+      `;
+      if (summEl) summEl.style.display = 'none';
+      return;
+    }
+
+    subEl.textContent = `${items.length} produk di keranjang kamu.`;
+    if (summEl) summEl.style.display = 'block';
+
+    // Render item list
+    itemsEl.innerHTML = `
+      <div class="cart-page-card">
+        <!-- Header tabel -->
+        <div class="cart-page-header">
+          <span style="flex:2">Produk</span>
+          <span style="text-align:center">Harga</span>
+          <span style="text-align:center">Qty</span>
+          <span style="text-align:right">Subtotal</span>
+          <span></span>
+        </div>
+
+        <!-- Item rows -->
+        <div id="cart-item-rows">
+          ${items.map(item => `
+            <div class="cart-page-row" id="row-${item.id}">
+              <!-- Produk -->
+              <div class="cart-page-prod">
+                <img src="${item.img}" alt="${item.name}"
+                  onerror="this.src=''; this.style.background='var(--surface2)'"
+                  class="cart-page-img"
+                />
+                <div>
+                  <div class="cart-page-brand">${item.brand}</div>
+                  <div class="cart-page-name">${item.name}</div>
+                  ${item.badge ? `<span class="prod-badge" style="position:static;font-size:0.55rem;padding:0.15rem 0.4rem;margin-top:0.3rem;display:inline-block;">${item.badge}</span>` : ''}
+                </div>
+              </div>
+
+              <!-- Harga satuan -->
+              <div class="cart-page-price">${formatRupiah(item.price)}</div>
+
+              <!-- Qty control -->
+              <div class="cart-page-qty">
+                <div class="qty-ctrl">
+                  <button class="qty-btn" onclick="updateCartQty(${item.id}, -1)">−</button>
+                  <div class="qty-val" id="qty-val-${item.id}">${item.qty}</div>
+                  <button class="qty-btn" onclick="updateCartQty(${item.id}, 1)">+</button>
+                </div>
+              </div>
+
+              <!-- Subtotal -->
+              <div class="cart-page-subtotal" id="subtotal-${item.id}">
+                ${formatRupiah(item.price * item.qty)}
+              </div>
+
+              <!-- Hapus -->
+              <button class="cart-item-del" onclick="deleteCartItem(${item.id})" title="Hapus">✕</button>
+            </div>
+          `).join('')}
+        </div>
+
+        <!-- Footer aksi -->
+        <div class="cart-page-footer">
+          <button class="btn btn-ghost btn-sm" onclick="clearAllCart()"
+            style="color:var(--grey2); font-size:0.75rem;">
+            🗑 Kosongkan Keranjang
+          </button>
+          <a href="katalog.html" class="btn btn-ghost btn-sm">← Lanjut Belanja</a>
+        </div>
+      </div>
+    `;
+
+    renderSummary(items);
+  }
+
+  // ============================================
+  // RENDER RINGKASAN ORDER
+  // ============================================
+  function renderSummary(items) {
+    const subtotal  = getCartTotal();
+    const ongkir    = subtotal > 500000 ? 0 : 15000;
+    const total     = subtotal + ongkir;
+    const rowsEl    = document.getElementById('summary-rows');
+    const totalEl   = document.getElementById('summary-total');
+
+    if (rowsEl) {
+      rowsEl.innerHTML = items.map(i => `
+        <div class="summary-row">
+          <span class="summary-item-name">${i.name} ×${i.qty}</span>
+          <span>${formatRupiah(i.price * i.qty)}</span>
+        </div>
+      `).join('') + `
+        <div class="summary-row" style="margin-top:0.5rem;">
+          <span>Ongkos kirim</span>
+          <span>${ongkir === 0 ? '<span style="color:#22c55e">GRATIS</span>' : formatRupiah(ongkir)}</span>
+        </div>
+        ${subtotal < 500000 ? `<div style="font-size:0.68rem;color:var(--grey2);margin-top:0.25rem;">Gratis ongkir untuk pembelian di atas Rp 500.000</div>` : ''}
+      `;
+    }
+    if (totalEl) totalEl.textContent = formatRupiah(total);
+  }
+
+  // ============================================
+  // UPDATE QTY LANGSUNG DI HALAMAN
+  // ============================================
+  function updateCartQty(productId, delta) {
+    const p = PRODUCTS.find(x => x.id === productId);
+    if (!p) return;
+    const item = cart.find(c => c.id === productId);
+    if (!item) return;
+
+    item.qty = Math.max(1, Math.min(p.stok, item.qty + delta));
+    saveCart();
+    updateCartUI();
+
+    // Update tampilan qty & subtotal tanpa full re-render
+    const qtyEl = document.getElementById(`qty-val-${productId}`);
+    const subEl = document.getElementById(`subtotal-${productId}`);
+    if (qtyEl) qtyEl.textContent = item.qty;
+    if (subEl) subEl.textContent = formatRupiah(p.price * item.qty);
+
+    // Re-render ringkasan
+    renderSummary(getCartItems());
+  }
+
+  // ============================================
+  // HAPUS SATU ITEM
+  // ============================================
+  function deleteCartItem(productId) {
+    removeFromCart(productId);
+    renderCartPage();
+    updateCartUI();
+  }
+
+  // ============================================
+  // KOSONGKAN SEMUA
+  // ============================================
+  function clearAllCart() {
+    if (!confirm('Yakin ingin mengosongkan keranjang?')) return;
+    cart = [];
+    saveCart();
+    updateCartUI();
+    renderCartPage();
+  }
+
+  // ============================================
+  // KUPON (UI dummy)
+  // ============================================
+  function applyKupon() {
+    const kode = document.getElementById('kupon-input').value.trim().toUpperCase();
+    const msgEl = document.getElementById('kupon-msg');
+    const VALID = { 'MOTO10': 'Kupon valid! Diskon 10% diterapkan (simulasi).' };
+    if (VALID[kode]) {
+      msgEl.style.color = '#22c55e';
+      msgEl.textContent = '✓ ' + VALID[kode];
+    } else {
+      msgEl.style.color = 'var(--red)';
+      msgEl.textContent = '✗ Kode kupon tidak valid.';
+    }
+  }
+
+  // Catatan: fungsi goCheckout() TIDAK didefinisikan di sini lagi.
+  // main.js sudah punya goCheckout() sendiri yang menyimpan ke
+  // localStorage["checkoutItems"] dan redirect ke pembayaran.html —
+  // dipakai langsung lewat onclick="goCheckout(event)" di tombol di atas.
+
+  // ============================================
+  // INIT
+  // ============================================
+  document.addEventListener('DOMContentLoaded', () => {
+    // Guard: harus login
+    if (getRole() === 'guest') {
+      window.location.href = 'login.html?redirect=keranjang.html';
+      return;
+    }
+
+    // Tampilkan nama user
+    const user = getUser();
+    const nameEl = document.getElementById('nav-user-name');
+    if (nameEl && user) nameEl.textContent = user.name.split(' ')[0];
+
+    renderCartPage();
+    updateCartUI();
+  });
+</script>
+
+<style>
+  /* Grid halaman keranjang */
+  .cart-page-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 1.75rem;
+    align-items: start;
+  }
+
+  /* Empty state */
+  .cart-page-empty {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+
+  /* Card daftar item */
+  .cart-page-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  /* Header kolom */
+  .cart-page-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 40px;
+    gap: 1rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--line);
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--grey2);
+  }
+
+  /* Row item */
+  .cart-page-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 40px;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--line);
+    align-items: center;
+    transition: background 0.15s;
+  }
+  .cart-page-row:last-child { border-bottom: none; }
+  .cart-page-row:hover { background: rgba(255,255,255,0.02); }
+
+  /* Produk kolom */
+  .cart-page-prod {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .cart-page-img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    background: var(--surface2);
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+  }
+  .cart-page-brand {
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--grey2);
+    margin-bottom: 0.2rem;
+  }
+  .cart-page-name {
+    font-family: var(--font-display);
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--white);
+    line-height: 1.3;
+  }
+
+  /* Kolom harga & subtotal */
+  .cart-page-price {
+    font-size: 0.82rem;
+    color: var(--grey);
+    text-align: center;
+  }
+  .cart-page-qty { display: flex; justify-content: center; }
+  .cart-page-subtotal {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--red);
+    text-align: right;
+  }
+
+  /* Footer kartu */
+  .cart-page-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--line);
+    background: var(--surface2);
+  }
+
+  /* Ringkasan */
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--grey);
+    margin-bottom: 0.6rem;
+  }
+  .summary-item-name {
+    flex: 1;
+    color: var(--grey2);
+    line-height: 1.4;
+  }
+  .summary-divider {
+    border: none;
+    border-top: 1px solid var(--line);
+    margin: 1rem 0;
+  }
+  .summary-total-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .summary-total-val {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--white);
+  }
+
+  /* Nav user */
+  .nav-user { display: flex; align-items: center; gap: 0.4rem; }
+  .nav-user-name { font-size: 0.8rem; font-weight: 600; color: var(--white); }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    .cart-page-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 768px) {
+    .cart-page-header { display: none; }
+    .cart-page-row {
+      grid-template-columns: 1fr 40px;
+      grid-template-rows: auto auto;
+    }
+    .cart-page-prod { grid-column: 1; grid-row: 1; }
+    .cart-page-price { display: none; }
+    .cart-page-qty { grid-column: 1; grid-row: 2; justify-content: flex-start; }
+    .cart-page-subtotal { grid-column: 1; grid-row: 2; text-align: left; margin-left: auto; }
+    .cart-item-del { grid-column: 2; grid-row: 1; }
+  }
+</style>
+
+</body>
+</html>

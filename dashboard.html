@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard Admin | MotoParts Garage</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        /* ===== Tambahan khusus dashboard, di luar yang sudah ada di style.css ===== */
+
+        body { padding-top: var(--nav-h); }
+
+        .kpi-card { position: relative; overflow: hidden; }
+        .kpi-card.real::before {
+            content: 'DATA REAL';
+            position: absolute;
+            top: 10px; right: 10px;
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #22c55e;
+            background: rgba(34,197,94,0.12);
+            border: 1px solid rgba(34,197,94,0.3);
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+        .kpi-card.sim::before {
+            content: 'SIMULASI';
+            position: absolute;
+            top: 10px; right: 10px;
+            font-size: 0.55rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            color: #f59e0b;
+            background: rgba(245,158,11,0.12);
+            border: 1px solid rgba(245,158,11,0.3);
+            padding: 2px 7px;
+            border-radius: 4px;
+        }
+        .kpi-icon {
+            width: 38px; height: 38px;
+            border-radius: 10px;
+            background: var(--red-dim);
+            color: var(--red);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.05rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .dash-grid-2 {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 1.25rem;
+            margin-top: 1.75rem;
+        }
+        @media (max-width: 1024px) { .dash-grid-2 { grid-template-columns: 1fr; } }
+
+        /* Bar chart produk per kategori (tanpa library, murni CSS) */
+        .cat-bar-row { display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem; }
+        .cat-bar-label {
+            width: 100px; flex-shrink: 0;
+            font-size: 0.72rem; color: var(--grey);
+            text-transform: uppercase; letter-spacing: 0.04em;
+        }
+        .cat-bar-track {
+            flex: 1; height: 10px;
+            background: var(--surface2);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+        .cat-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--red), var(--red-hot));
+            border-radius: 6px;
+            transition: width 0.6s ease;
+        }
+        .cat-bar-count {
+            width: 26px; flex-shrink: 0; text-align: right;
+            font-family: var(--font-display); font-weight: 700; font-size: 0.85rem;
+        }
+
+        .empty-row { padding: 2rem 1.25rem; text-align: center; color: var(--grey2); font-size: 0.82rem; }
+
+        .recent-item {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1rem; padding: 0.85rem 0;
+            border-bottom: 1px solid var(--line);
+        }
+        .recent-item:last-child { border-bottom: none; }
+        .recent-item-name { font-size: 0.82rem; color: #fff; font-weight: 600; }
+        .recent-item-sub { font-size: 0.7rem; color: var(--grey2); margin-top: 2px; }
+        .recent-item-val { font-family: var(--font-display); font-weight: 700; color: var(--red); font-size: 0.95rem; white-space: nowrap; }
+    </style>
+</head>
+
+<body>
+
+<!-- ===== NAVBAR ===== -->
+<nav class="navbar">
+    <div class="container">
+        <a href="dashboard.html" class="nav-logo">MOTO<span>PARTS</span> ADMIN</a>
+        <ul class="nav-links"><!-- diisi renderNavbar() --></ul>
+        <div class="nav-right"><!-- diisi renderNavbar() --></div>
+    </div>
+</nav>
+
+<div class="admin-wrap">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="admin-sidebar">
+        <div class="admin-sidebar-brand">MOTO<span>PARTS</span></div>
+
+        <a href="dashboard.html" class="sidebar-nav-item active">
+            <span class="sidebar-nav-icon"><i class="fa-solid fa-gauge"></i></span> Dashboard
+        </a>
+        <a href="admin/produk.html" class="sidebar-nav-item">
+            <span class="sidebar-nav-icon"><i class="fa-solid fa-box"></i></span> Kelola Produk
+        </a>
+        <a href="admin/artikel.html" class="sidebar-nav-item">
+            <span class="sidebar-nav-icon"><i class="fa-solid fa-newspaper"></i></span> Kelola Artikel
+        </a>
+        <a href="admin/pengguna.html" class="sidebar-nav-item">
+            <span class="sidebar-nav-icon"><i class="fa-solid fa-users"></i></span> Kelola Pengguna
+        </a>
+        <a href="admin/transaksi.html" class="sidebar-nav-item">
+            <span class="sidebar-nav-icon"><i class="fa-solid fa-receipt"></i></span> Kelola Transaksi
+        </a>
+        <a href="#" class="sidebar-nav-item" onclick="doLogout(); return false;">
+            <span class="sidebar-nav-icon"><i class="fa-solid fa-right-from-bracket"></i></span> Logout
+        </a>
+    </aside>
+
+    <!-- ===== CONTENT ===== -->
+    <main class="admin-content">
+
+        <div class="admin-page-title">
+            <div>
+                Dashboard Admin
+                <p style="font-family:var(--font-body);font-size:0.8rem;font-weight:400;color:var(--grey);text-transform:none;letter-spacing:0;margin-top:0.4rem;">
+                    Selamat datang, <span id="adminName" style="color:#fff;font-weight:600;">Admin</span> — berikut ringkasan sistem MotoParts Garage hari ini.
+                </p>
+            </div>
+        </div>
+
+        <!-- ===== KPI CARDS ===== -->
+        <div class="kpi-grid">
+
+            <div class="kpi-card real">
+                <div class="kpi-icon"><i class="fa-solid fa-box"></i></div>
+                <div class="kpi-label">Total Produk</div>
+                <div class="kpi-val" id="kpiProduk">0</div>
+                <div class="kpi-trend" id="kpiProdukTrend">—</div>
+            </div>
+
+            <div class="kpi-card real">
+                <div class="kpi-icon"><i class="fa-solid fa-receipt"></i></div>
+                <div class="kpi-label">Total Transaksi</div>
+                <div class="kpi-val" id="kpiTransaksi">0</div>
+                <div class="kpi-trend" id="kpiTransaksiTrend">—</div>
+            </div>
+
+            <div class="kpi-card real">
+                <div class="kpi-icon"><i class="fa-solid fa-coins"></i></div>
+                <div class="kpi-label">Total Pendapatan</div>
+                <div class="kpi-val" id="kpiPendapatan" style="font-size:1.25rem;">Rp 0</div>
+                <div class="kpi-trend" id="kpiPendapatanTrend">—</div>
+            </div>
+
+            <div class="kpi-card real">
+                <div class="kpi-icon"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                <div class="kpi-label">Reservasi Teknisi</div>
+                <div class="kpi-val" id="kpiTeknisi">0</div>
+                <div class="kpi-trend" id="kpiTeknisiTrend">—</div>
+            </div>
+
+        </div>
+
+        <!-- baris kedua: artikel & pengguna, ditandai simulasi -->
+        <div class="kpi-grid" style="margin-top:1rem;">
+            <div class="kpi-card sim">
+                <div class="kpi-icon"><i class="fa-solid fa-newspaper"></i></div>
+                <div class="kpi-label">Total Artikel</div>
+                <div class="kpi-val">25</div>
+                <div class="kpi-trend">Belum tersambung ke data artikel asli</div>
+            </div>
+
+            <div class="kpi-card sim">
+                <div class="kpi-icon"><i class="fa-solid fa-users"></i></div>
+                <div class="kpi-label">Total Pengguna</div>
+                <div class="kpi-val">412</div>
+                <div class="kpi-trend">Belum ada sistem registrasi user asli</div>
+            </div>
+        </div>
+
+        <!-- ===== GRID KEDUA: kategori produk + transaksi terbaru ===== -->
+        <div class="dash-grid-2">
+
+            <!-- Transaksi terbaru -->
+            <div class="data-table-wrap">
+                <div class="data-table-head">
+                    <div class="data-table-title">Transaksi Terbaru</div>
+                    <a href="riwayat.html" class="btn btn-ghost btn-sm">Lihat Semua →</a>
+                </div>
+                <div style="padding: 0.5rem 1.25rem;" id="recentTransaksi">
+                    <!-- diisi JS -->
+                </div>
+            </div>
+
+            <!-- Produk per kategori -->
+            <div class="data-table-wrap">
+                <div class="data-table-head">
+                    <div class="data-table-title">Produk per Kategori</div>
+                </div>
+                <div style="padding: 1.25rem;" id="catBarChart">
+                    <!-- diisi JS -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ===== RESERVASI TEKNISI TERBARU ===== -->
+        <div class="data-table-wrap" style="margin-top:1.25rem;">
+            <div class="data-table-head">
+                <div class="data-table-title">Reservasi Teknisi Terbaru</div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Kode</th>
+                        <th>Nama</th>
+                        <th>Layanan</th>
+                        <th>Jadwal</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="recentTeknisi">
+                    <!-- diisi JS -->
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+(function () {
+
+    // Guard: hanya admin yang boleh akses
+    if (typeof requireAdmin === "function") requireAdmin();
+
+    // Nama admin di header
+    if (typeof getUser === "function") {
+        const user = getUser();
+        const nameEl = document.getElementById("adminName");
+        if (nameEl && user && user.name) nameEl.textContent = user.name;
+    }
+
+    function getHistory() {
+        try {
+            const data = JSON.parse(localStorage.getItem("history"));
+            return Array.isArray(data) ? data : [];
+        } catch (e) { return []; }
+    }
+
+    function getTeknisiReservasi() {
+        try {
+            const data = JSON.parse(localStorage.getItem("teknisi_reservasi"));
+            return Array.isArray(data) ? data : [];
+        } catch (e) { return []; }
+    }
+
+    function parseRupiah(str) {
+        if (!str) return 0;
+        return Number(String(str).replace(/[^0-9]/g, "")) || 0;
+    }
+
+    // ===== KPI: Total Produk =====
+    const totalProduk = (typeof PRODUCTS !== "undefined") ? PRODUCTS.length : 0;
+    document.getElementById("kpiProduk").textContent = totalProduk;
+    document.getElementById("kpiProdukTrend").innerHTML =
+        `<span style="color:var(--grey2)">Dari katalog PRODUCTS[] di main.js</span>`;
+
+    // ===== KPI: Total Transaksi =====
+    const history = getHistory();
+    document.getElementById("kpiTransaksi").textContent = history.length;
+    document.getElementById("kpiTransaksiTrend").innerHTML = history.length > 0
+        ? `<span class="kpi-trend up">${history.length} transaksi tercatat</span>`
+        : `<span style="color:var(--grey2)">Belum ada transaksi</span>`;
+
+    // ===== KPI: Total Pendapatan =====
+    const totalPendapatan = history.reduce((sum, o) => sum + parseRupiah(o.total), 0);
+    document.getElementById("kpiPendapatan").textContent = formatRupiah ? formatRupiah(totalPendapatan) : "Rp " + totalPendapatan.toLocaleString("id-ID");
+    document.getElementById("kpiPendapatanTrend").innerHTML =
+        `<span style="color:var(--grey2)">Akumulasi seluruh riwayat transaksi</span>`;
+
+    // ===== KPI: Reservasi Teknisi =====
+    const teknisiList = getTeknisiReservasi();
+    document.getElementById("kpiTeknisi").textContent = teknisiList.length;
+    document.getElementById("kpiTeknisiTrend").innerHTML = teknisiList.length > 0
+        ? `<span class="kpi-trend up">${teknisiList.length} reservasi masuk</span>`
+        : `<span style="color:var(--grey2)">Belum ada reservasi</span>`;
+
+    // ===== Transaksi terbaru (5 teratas) =====
+    const recentTransaksiEl = document.getElementById("recentTransaksi");
+    if (history.length === 0) {
+        recentTransaksiEl.innerHTML = `<div class="empty-row">Belum ada transaksi yang masuk.</div>`;
+    } else {
+        recentTransaksiEl.innerHTML = history.slice(0, 5).map(o => `
+            <div class="recent-item">
+                <div>
+                    <div class="recent-item-name">${o.invoice || "-"}</div>
+                    <div class="recent-item-sub">${o.tanggal || "-"} • ${o.pembayaran || "-"}</div>
+                </div>
+                <div class="recent-item-val">${o.total || "-"}</div>
+            </div>
+        `).join("");
+    }
+
+    // ===== Produk per kategori (bar chart CSS) =====
+    const catBarEl = document.getElementById("catBarChart");
+    if (typeof PRODUCTS !== "undefined" && PRODUCTS.length > 0) {
+        const counts = {};
+        PRODUCTS.forEach(p => { counts[p.cat] = (counts[p.cat] || 0) + 1; });
+        const maxCount = Math.max(...Object.values(counts));
+
+        catBarEl.innerHTML = Object.entries(counts).map(([cat, count]) => `
+            <div class="cat-bar-row">
+                <div class="cat-bar-label">${cat}</div>
+                <div class="cat-bar-track">
+                    <div class="cat-bar-fill" style="width:${(count / maxCount) * 100}%;"></div>
+                </div>
+                <div class="cat-bar-count">${count}</div>
+            </div>
+        `).join("");
+    } else {
+        catBarEl.innerHTML = `<div class="empty-row">Data produk tidak ditemukan.</div>`;
+    }
+
+    // ===== Reservasi teknisi terbaru (5 teratas) =====
+    const recentTeknisiEl = document.getElementById("recentTeknisi");
+    if (teknisiList.length === 0) {
+        recentTeknisiEl.innerHTML = `<tr><td colspan="5" class="empty-row">Belum ada reservasi teknisi.</td></tr>`;
+    } else {
+        const statusBadge = (status) => {
+            const map = {
+                "Menunggu Konfirmasi": "badge-warning",
+                "Dikonfirmasi": "badge-info",
+                "Selesai": "badge-success",
+                "Dibatalkan": "badge-danger"
+            };
+            return `<span class="badge ${map[status] || 'badge-warning'}">${status || "Menunggu Konfirmasi"}</span>`;
+        };
+
+        recentTeknisiEl.innerHTML = teknisiList.slice(0, 5).map(r => `
+            <tr>
+                <td>${r.kodeReservasi || "-"}</td>
+                <td>${r.nama || "-"}</td>
+                <td>${(r.layanan || []).join(", ") || "-"}</td>
+                <td>${r.tanggal || "-"} ${r.jam || ""}</td>
+                <td>${statusBadge(r.status)}</td>
+            </tr>
+        `).join("");
+    }
+
+})();
+</script>
+
+</body>
+</html>

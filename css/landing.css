@@ -1,0 +1,264 @@
+/* NAVBAR */
+
+.navbar{
+
+    width:100%;
+
+    height:75px;
+
+    position:fixed;
+
+    top:0;
+
+    background:#111827;
+
+    z-index:999;
+}
+
+.navbar .container{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    height:100%;
+}
+
+.logo{
+
+    font-size:28px;
+
+    font-weight:bold;
+
+    color:#ff3b3b;
+}
+
+.menu{
+
+    display:flex;
+
+    gap:35px;
+}
+
+.menu a{
+
+    color:white;
+
+    transition:.3s;
+}
+
+.menu a:hover{
+
+    color:#ff3b3b;
+}
+
+.nav-right{
+
+    display:flex;
+
+    gap:15px;
+}
+
+
+/* HERO */
+
+.hero{
+    padding:140px 0 80px;
+    min-height:auto;
+    overflow: hidden;
+}
+
+.hero .container{
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:60px;
+
+    align-items:center;
+}
+
+.hero h1{
+
+    font-size:60px;
+
+    margin-bottom:20px;
+}
+
+.hero span{
+
+    color:#ff3b3b;
+}
+
+.hero p{
+
+    color:#bdbdbd;
+
+    line-height:30px;
+
+    margin-bottom:30px;
+}
+
+/* Catatan: ".hero img" lama (width:100%) sengaja TIDAK dipakai lagi untuk
+   foto vespa, supaya tidak menabrak ukuran frame interaktif di bawah.
+   Kalau ada <img> lain langsung di dalam .hero yang perlu width:100%,
+   tambahkan class baru, jangan andalkan selector umum ini. */
+
+
+/* ==========================
+   HERO IMAGE — PANEL INTERAKTIF
+   ========================== */
+
+.hero-image{
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 420px;
+    perspective: 1200px; /* aktifkan ruang 3D untuk efek tilt */
+}
+
+/* Lingkaran gradient di belakang foto */
+.hero-bg-circle{
+    position: absolute;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, rgba(255,59,59,.25), rgba(255,59,59,0));
+    filter: blur(6px);
+    z-index: 0;
+}
+
+/* Glow merah berdenyut */
+.hero-glow{
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: #ff3b3b;
+    opacity: .18;
+    filter: blur(80px);
+    z-index: 0;
+    animation: heroGlowPulse 3.5s ease-in-out infinite;
+}
+
+@keyframes heroGlowPulse{
+    0%, 100% { opacity: .15; transform: scale(1); }
+    50%      { opacity: .30; transform: scale(1.12); }
+}
+
+/* Ring dekoratif berputar */
+.hero-image::before{
+    content: '';
+    position: absolute;
+    width: 440px;
+    height: 440px;
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 50%;
+    z-index: 0;
+    animation: heroRingSpin 18s linear infinite;
+}
+.hero-image::before{
+    border-top-color: rgba(255,59,59,.5);
+}
+
+@keyframes heroRingSpin{
+    to { transform: rotate(360deg); }
+}
+
+/* Bayangan lonjong di bawah, menyatu dengan animasi float */
+.hero-image::after{
+    content: '';
+    position: absolute;
+    bottom: 28px;
+    width: 260px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(0,0,0,.45);
+    filter: blur(16px);
+    z-index: 0;
+    animation: heroShadowPulse 4s ease-in-out infinite;
+}
+
+@keyframes heroShadowPulse{
+    0%, 100% { transform: scale(1); opacity: .45; }
+    50%      { transform: scale(.85); opacity: .3; }
+}
+
+/* Frame foto: card dengan border + shadow, ini yang akan di-tilt mouse */
+.hero-photo-frame{
+    position: relative;
+    z-index: 5;
+    width: 90%;
+    max-width: 420px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #161B22;
+    border: 1px solid rgba(255,255,255,.08);
+    box-shadow: 0 25px 60px rgba(0,0,0,.55);
+    transform-style: preserve-3d;
+    transition: transform .15s ease-out, box-shadow .3s ease;
+    animation: heroFloat 4s ease-in-out infinite;
+    will-change: transform;
+}
+
+.hero-image:hover .hero-photo-frame{
+    box-shadow: 0 35px 70px rgba(255,59,59,.25);
+}
+
+@keyframes heroFloat{
+    0%, 100% { translate: 0 0; }
+    50%      { translate: 0 -14px; }
+}
+
+.hero-photo-frame .vespa{
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 18px 18px 0 0;
+}
+
+/* Lapisan kilau (shine) yang ikut posisi kursor — diisi lewat JS */
+.hero-shine{
+    position: absolute;
+    inset: 0;
+    background: transparent;
+    pointer-events: none;
+    transition: background .08s linear;
+    z-index: 6;
+}
+
+/* Badge mengambang di pojok foto */
+.hero-badge{
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: #ff3b3b;
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    padding: 6px 12px;
+    border-radius: 50px;
+    box-shadow: 0 6px 16px rgba(255,59,59,.4);
+    z-index: 6;
+    animation: heroBadgeBounce 2.4s ease-in-out infinite;
+}
+
+@keyframes heroBadgeBounce{
+    0%, 100% { transform: translateY(0); }
+    50%      { transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .hero-photo-frame,
+    .hero-glow,
+    .hero-image::before,
+    .hero-image::after,
+    .hero-badge{
+        animation: none;
+    }
+}

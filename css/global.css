@@ -1,0 +1,57 @@
+/* RESET */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Poppins,sans-serif;
+    background:#0f1115;
+    color:white;
+}
+
+a{
+    text-decoration:none;
+    color:inherit;
+}
+
+ul{
+    list-style:none;
+}
+
+.container{
+    width:90%;
+    max-width:1200px;
+    margin:auto;
+}
+
+/* BUTTON */
+
+.btn{
+    padding:12px 22px;
+    border-radius:8px;
+    display:inline-block;
+    transition:.3s;
+    cursor:pointer;
+}
+
+.btn-primary{
+    background:#d62828;
+    color:white;
+}
+
+.btn-primary:hover{
+    background:#b61d1d;
+}
+
+.btn-outline{
+    border:2px solid white;
+    color:white;
+}
+
+.btn-outline:hover{
+    background:white;
+    color:#111;
+}

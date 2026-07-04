@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Katalog Produk — MotoParts Garage</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    /* Chip filter kategori */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1.75rem 0 2.25rem;
+    }
+    .filter-chip {
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--grey);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 0.5rem 1.1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .filter-chip:hover {
+      border-color: rgba(224,31,50,0.5);
+      color: #fff;
+    }
+    .filter-chip.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="container">
+    <a href="index.html" class="nav-logo">MOTO<span>PARTS</span> GARAGE</a>
+
+    <ul class="nav-links">
+      <!-- diisi otomatis oleh renderNavbar() di main.js -->
+    </ul>
+
+    <div class="nav-right">
+      <!-- diisi otomatis oleh renderNavbar() di main.js -->
+    </div>
+  </div>
+</nav>
+
+<section class="section" style="padding-top: 140px; min-height: 60vh;">
+  <div class="container">
+    <div class="label-tag">Produk</div>
+    <h2 class="section-title">Semua Katalog Sparepart</h2>
+    <p class="section-sub">Silakan jelajahi komponen original & racing terbaik untuk motor kamu.</p>
+
+    <!-- diisi otomatis oleh renderFilterBar() di main.js, baca ?cat= dari URL -->
+    <div class="filter-bar" id="filter-bar"></div>
+
+    <div class="prod-grid" id="prod-grid"></div>
+  </div>
+</section>
+
+<!-- ===== CART DRAWER (biar tombol + di prod-card berfungsi) ===== -->
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-head">
+    <span class="cart-head-title">🛒 Keranjang</span>
+    <div class="cart-close" onclick="toggleCart()">✕</div>
+  </div>
+  <div class="cart-body" id="cart-body"></div>
+  <div class="cart-foot" id="cart-foot" style="display:none">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-val" id="cart-total">Rp 0</span>
+    </div>
+    <button class="btn-checkout" onclick="window.location.href='keranjang.html'">Lihat Keranjang →</button>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-text"></span>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 MotoParts Garage. Dibuat untuk para bikers Indonesia 🇮🇩</span>
+      <span class="footer-copy">Surabaya, Jawa Timur</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>

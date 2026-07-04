@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beranda | MotoParts Garage</title>
+
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+  /* ===== Tambahan khusus halaman home-user (versi visual upgrade) ===== */
+
+  /* Ambient glow di background body, biar nggak flat polos */
+  body {
+    background:
+      radial-gradient(ellipse 900px 500px at 85% -5%, rgba(224,31,50,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at -5% 40%, rgba(224,31,50,0.06), transparent 55%),
+      var(--black);
+  }
+
+  /* ---- HERO: ring glow + gradient di balik foto ---- */
+  .hero-photo-frame {
+    box-shadow:
+      0 30px 60px -20px rgba(0,0,0,0.6),
+      0 0 0 1px rgba(255,255,255,0.04) inset;
+  }
+  .hero-glow {
+    background: radial-gradient(circle, rgba(224,31,50,0.35), transparent 65%) !important;
+    filter: blur(10px);
+  }
+  .hero-title {
+    background: linear-gradient(180deg, #fff 0%, rgba(255,255,255,0.75) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero-title .accent {
+    background: linear-gradient(120deg, var(--red) 0%, #ff6b7a 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ---- Section title: aksen gradasi tipis di kata terakhir kalau ada span ---- */
+  .section-title { letter-spacing: -0.01em; }
+
+  /* ---- Kategori: foto + overlay gradasi + zoom on hover ---- */
+  .kategori .cat-card {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .kategori .cat-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 20px 40px -16px rgba(224,31,50,0.35);
+  }
+  .cat-img-real {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+  .kategori .cat-card:hover .cat-img-real {
+    transform: scale(1.08);
+  }
+  .kategori .cat-card::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 180px;
+    background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(10,10,11,0.95) 100%);
+    pointer-events: none;
+  }
+  .cat-img-placeholder {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    color: var(--grey2);
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  /* ---- Produk Unggulan: kasih sedikit gradasi di kartu ---- */
+  .produk .prod-card {
+    background: linear-gradient(160deg, var(--surface) 0%, var(--surface2) 120%);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .produk .prod-card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(224,31,50,0.4);
+    box-shadow: 0 18px 36px -18px rgba(0,0,0,0.55);
+  }
+
+  .hero-stat-num {
+    background: linear-gradient(120deg, #fff 0%, var(--red) 140%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ---- Fix foto hero: bingkai gradasi, bukan kotak polos ---- */
+  .hero-photo-frame {
+    aspect-ratio: 4 / 5 !important;
+    max-height: 560px !important;
+    width: 100% !important;
+    border-radius: 28px !important;
+    padding: 3px !important;
+    background: linear-gradient(135deg, var(--red) 0%, rgba(224,31,50,0.15) 35%, rgba(255,255,255,0.08) 60%, var(--red) 100%) !important;
+    box-shadow:
+      0 30px 70px -20px rgba(224,31,50,0.35),
+      0 30px 60px -25px rgba(0,0,0,0.7) !important;
+    position: relative;
+    overflow: hidden !important;
+  }
+  .hero-photo-frame::after {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 25px;
+    background: linear-gradient(180deg, transparent 55%, rgba(10,10,11,0.85) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .hero-photo-frame img.vespa {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center 35% !important;
+    transform: none !important;
+    border-radius: 25px !important;
+    display: block !important;
+    position: relative;
+  }
+  .hero-badge {
+    z-index: 2 !important;
+  }
+
+  /* Kategori img real */
+  .cat-img-real {
+    width: 100%;
+    height: 160px;
+    object-fit: cover;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* CTA Teknisi - versi menonjol, ditaruh tepat di bawah hero */
+  .teknisi-banner {
+    background:
+      linear-gradient(115deg, rgba(10,10,11,0.55) 10%, rgba(10,10,11,0.85) 60%, rgba(10,10,11,0.96) 100%),
+      url('img/teknisi-banner-bg.jpg') center/cover no-repeat,
+      linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+    padding: 2.25rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.75rem;
+    flex-wrap: wrap;
+    position: relative;
+    overflow: hidden;
+  }
+  .teknisi-banner::before {
+    content: '';
+    position: absolute;
+    top: -40%; right: -10%;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(224,31,50,0.28), transparent 70%);
+    pointer-events: none;
+  }
+  .teknisi-banner-copy h3 {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.8vw, 1.9rem);
+    font-weight: 800;
+    color: #fff;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    line-height: 1.2;
+  }
+  .teknisi-banner-copy h3 span {
+    background: linear-gradient(120deg, var(--red) 0%, #ff8a96 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .teknisi-banner-copy p {
+    color: var(--grey);
+    font-size: 0.88rem;
+    max-width: 480px;
+    line-height: 1.6;
+  }
+  .teknisi-banner i.fa-screwdriver-wrench {
+    font-size: 1.9rem;
+    color: var(--red);
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--red-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 6px rgba(224,31,50,0.08);
+  }
+  .teknisi-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    position: relative;
+    z-index: 1;
+  }
+  .teknisi-banner .btn {
+    position: relative;
+    z-index: 1;
+    font-size: 0.9rem;
+    padding: 0.85rem 1.6rem;
+  }
+  @media (max-width: 700px) {
+    .teknisi-banner { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+
+<body>
+
+<!-- ===== NAVBAR (diisi otomatis renderNavbar() di main.js) ===== -->
+<nav class="navbar">
+  <div class="container">
+    <a href="home-user.html" class="nav-logo">MOTO<span>PARTS</span> GARAGE</a>
+    <ul class="nav-links"><!-- diisi renderNavbar() --></ul>
+    <div class="nav-right"><!-- diisi renderNavbar() --></div>
+  </div>
+</nav>
+
+
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="container">
+
+    <div class="hero-copy">
+      <span class="hero-eyebrow">Marketplace Sparepart Motor</span>
+
+      <h1 class="hero-title">
+        Selamat Datang
+        <span class="accent" id="heroRidersName">Rider</span>
+      </h1>
+
+      <p class="hero-desc">
+        Nikmati pengalaman berbelanja sparepart motor original dengan mudah dan cepat —
+        plus jasa teknisi yang bisa langsung datang ke lokasi kamu.
+      </p>
+
+      <div class="hero-actions">
+        <a href="katalog.html" class="btn btn-primary">🛍 Mulai Belanja</a>
+        <a href="jasa-teknisi.html" class="btn btn-ghost">🔧 Pesan Teknisi</a>
+      </div>
+      <div class="promo-bar">
+        
+      <div class="promo-bar-inner">
+        <span class="promo-bar-item">Gratis Ongkir Belanja di atas Rp500.000</span>
+        <span class="promo-bar-item">Sparepart 100% Original</span>
+        <span class="promo-bar-item">Jasa Teknisi Datang ke Lokasi</span>
+        <span class="promo-bar-item">Garansi Resmi Setiap Pembelian</span>
+        <span class="promo-bar-item">Gratis Ongkir Belanja di atas Rp500.000</span>
+        <span class="promo-bar-item">Sparepart 100% Original</span>
+        <span class="promo-bar-item">Jasa Teknisi Datang ke Lokasi</span>
+        <span class="promo-bar-item">Garansi Resmi Setiap Pembelian</span>
+      </div>
+      
+    </div>
+      <div class="hero-stats">
+        <div>
+          <span class="hero-stat-num">1.000+</span>
+          <span class="hero-stat-label">Sparepart Tersedia</span>
+        </div>
+        <div>
+          <span class="hero-stat-num">4.8★</span>
+          <span class="hero-stat-label">Rating Pelanggan</span>
+        </div>
+        <div>
+          <span class="hero-stat-num">24/7</span>
+          <span class="hero-stat-label">Layanan Teknisi</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-image" id="heroImage">
+      <div class="hero-bg-circle"></div>
+      <div class="hero-glow"></div>
+
+      <div class="hero-photo-frame" id="heroFrame">
+        <img src="img/hero-motor.png" alt="Hero Motor" class="vespa"
+          onerror="this.style.display='none'; document.getElementById('heroImgFallback').style.display='flex';">
+        <div class="hero-shine"></div>
+        <div class="hero-badge">🔥 Best Seller</div>
+      </div>
+
+      <div id="heroImgFallback" style="display:none;flex-direction:column;align-items:center;gap:10px;color:var(--grey2);">
+        <i class="fa-solid fa-motorcycle" style="font-size:3rem;color:var(--red);"></i>
+        <span style="font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;">Taruh foto motor di img/hero-motor.png</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== CTA JASA TEKNISI (menonjol, langsung setelah hero) ===== -->
+<section class="section" style="padding-top: 0;">
+  <div class="container">
+    <div class="teknisi-banner">
+      <div class="teknisi-banner-left">
+        <i class="fa-solid fa-screwdriver-wrench"></i>
+        <div class="teknisi-banner-copy">
+          <h3>Butuh <span>Teknisi</span>?</h3>
+          <p>Servis ringan, ganti oli, sampai pasang sparepart — booking lewat WhatsApp, teknisi datang langsung ke lokasimu.</p>
+        </div>
+      </div>
+      <a href="jasa-teknisi.html" class="btn btn-primary">Pesan Teknisi →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== KATEGORI ===== -->
+<section class="section kategori">
+  <div class="container">
+    <span class="label-tag">Belanja Sesuai Kebutuhan</span>
+    <h2 class="section-title">Kategori Populer</h2>
+    <p class="section-sub">Langsung loncat ke kategori yang kamu cari, nggak perlu scroll panjang.</p>
+
+    <div class="cat-grid">
+
+      <a href="katalog.html?cat=oli" class="cat-card">
+        <img src="img/kategori/oli.jpg" alt="Oli Mesin" class="cat-img-real"
+          onerror="this.outerHTML='<div class=\'cat-img-placeholder\'>Foto: Oli Mesin</div>'">
+        <div class="cat-body">
+          <div>
+            <div class="cat-name">Oli Mesin</div>
+            <div class="cat-count">120+ Produk</div>
+          </div>
+          <span class="cat-arrow">→</span>
+        </div>
+      </a>
+
+      <a href="katalog.html?cat=ban" class="cat-card">
+        <img src="img/kategori/ban.jpg" alt="Ban Motor" class="cat-img-real"
+          onerror="this.outerHTML='<div class=\'cat-img-placeholder\'>Foto: Ban Motor</div>'">
+        <div class="cat-body">
+          <div>
+            <div class="cat-name">Ban Motor</div>
+            <div class="cat-count">85+ Produk</div>
+          </div>
+          <span class="cat-arrow">→</span>
+        </div>
+      </a>
+
+      <a href="katalog.html?cat=aki" class="cat-card">
+        <img src="img/kategori/aki.jpg" alt="Aki" class="cat-img-real"
+          onerror="this.outerHTML='<div class=\'cat-img-placeholder\'>Foto: Aki</div>'">
+        <div class="cat-body">
+          <div>
+            <div class="cat-name">Aki</div>
+            <div class="cat-count">40+ Produk</div>
+          </div>
+          <span class="cat-arrow">→</span>
+        </div>
+      </a>
+
+      <a href="katalog.html?cat=knalpot" class="cat-card">
+        <img src="img/kategori/knalpot.jpg" alt="Knalpot Racing" class="cat-img-real"
+          onerror="this.outerHTML='<div class=\'cat-img-placeholder\'>Foto: Knalpot Racing</div>'">
+        <div class="cat-body">
+          <div>
+            <div class="cat-name">Knalpot Racing</div>
+            <div class="cat-count">35+ Produk</div>
+          </div>
+          <span class="cat-arrow">→</span>
+        </div>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== PRODUK UNGGULAN (otomatis dari PRODUCTS di main.js) ===== -->
+<section class="section produk">
+  <div class="container">
+
+    <div class="produk-header">
+      <div>
+        <span class="label-tag">Pilihan Terbaik</span>
+        <h2 class="section-title">Produk Unggulan</h2>
+      </div>
+      <a href="katalog.html" class="btn btn-ghost btn-sm">Lihat Semua Produk →</a>
+    </div>
+
+    <!-- prod-grid ini otomatis diisi renderProducts() dari main.js, dibatasi 3 produk -->
+    <div class="prod-grid" id="prod-grid" data-limit="3"></div>
+
+  </div>
+</section>
+
+<!-- ===== CART DRAWER ===== -->
+<div class="cart-overlay" id="cart-overlay" onclick="toggleCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-head">
+    <span class="cart-head-title">🛒 Keranjang</span>
+    <div class="cart-close" onclick="toggleCart()">✕</div>
+  </div>
+  <div class="cart-body" id="cart-body"></div>
+  <div class="cart-foot" id="cart-foot" style="display:none">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-val" id="cart-total">Rp 0</span>
+    </div>
+    <button class="btn-checkout" onclick="window.location.href='keranjang.html'">Lihat Keranjang →</button>
+  </div>
+</div>
+
+<!-- ===== TOAST ===== -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-text"></span>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="container footer-main">
+    <div>
+      <div class="footer-brand">MOTO<span>PARTS</span></div>
+      <p class="footer-about">
+        Marketplace sparepart motor original sekaligus jasa teknisi panggilan,
+        dibuat untuk para bikers Indonesia.
+      </p>
+    </div>
+    <div>
+      <div class="footer-col-title">Belanja</div>
+      <ul class="footer-links">
+        <li><a href="katalog.html">Katalog</a></li>
+        <li><a href="keranjang.html">Keranjang</a></li>
+        <li><a href="history.html">Riwayat</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Layanan</div>
+      <ul class="footer-links">
+        <li><a href="jasa-teknisi.html">Jasa Teknisi</a></li>
+        <li><a href="arsip-artikel.html">Artikel</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Kontak</div>
+      <ul class="footer-links">
+        <li><a href="#">Surabaya, Jawa Timur</a></li>
+        <li><a href="#">WhatsApp Admin</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="container">
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 MotoParts Garage. Dibuat untuk para bikers Indonesia 🇮🇩</span>
+      <span class="footer-copy">Surabaya, Jawa Timur</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+(function () {
+  // Guard: hanya user/admin yang login boleh akses halaman ini
+  if (typeof requireLogin === "function") requireLogin();
+
+  // Tampilkan nama user asli di hero
+  if (typeof getUser === "function") {
+    const user = getUser();
+    const nameEl = document.getElementById("heroUserName");
+    if (nameEl && user && user.name) nameEl.textContent = user.name.split(" ")[0];
+  }
+
+  // Efek tilt 3D pada foto hero
+  const wrap = document.getElementById('heroImage');
+  const frame = document.getElementById('heroFrame');
+  if (wrap && frame) {
+    const MAX_TILT = 10;
+
+    wrap.addEventListener('mousemove', (e) => {
+      const rect = wrap.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+
+      const rotateY = (x - 0.5) * MAX_TILT * 2;
+      const rotateX = (0.5 - y) * MAX_TILT * 2;
+
+      frame.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+
+      const shine = frame.querySelector('.hero-shine');
+      if (shine) {
+        shine.style.background =
+          `radial-gradient(circle at ${x * 100}% ${y * 100}%, rgba(255,255,255,0.25), transparent 55%)`;
+      }
+    });
+
+    wrap.addEventListener('mouseleave', () => {
+      frame.style.transform = 'rotateX(0deg) rotateY(0deg) scale(1)';
+      const shine = frame.querySelector('.hero-shine');
+      if (shine) shine.style.background = 'transparent';
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

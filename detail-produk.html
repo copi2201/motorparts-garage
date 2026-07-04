@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Produk | MotoParts Garage</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+    <div class="container">
+
+        <a href="index.html" class="nav-logo">
+            MOTO<span>PARTS</span> GARAGE
+        </a>
+
+        <ul class="nav-links"></ul>
+
+        <div class="nav-right"></div>
+
+    </div>
+</nav>
+
+<section class="section detail-page">
+
+<div class="container">
+
+<div class="detail-wrapper">
+
+<div class="detail-image">
+
+<img id="detail-img" src="" alt="">
+
+</div>
+
+<div class="detail-info">
+
+<span class="detail-brand" id="detail-brand"></span>
+
+<h1 id="detail-name"></h1>
+
+<div class="detail-rating">
+
+<span id="detail-stars"></span>
+
+<span id="detail-review"></span>
+
+</div>
+
+<h2 id="detail-price"></h2>
+
+<p class="detail-desc" id="detail-desc"></p>
+
+<div class="detail-stock">
+
+Stok :
+<b id="detail-stock"></b>
+
+</div>
+
+<h3>Spesifikasi</h3>
+
+<div class="spec-list" id="spec-list"></div>
+
+<div class="detail-action">
+
+<div class="qty-box">
+
+<button onclick="changeQty(-1)">-</button>
+
+<span id="qty">1</span>
+
+<button onclick="changeQty(1)">+</button>
+
+</div>
+
+<button id="btn-cart" class="btn btn-primary">
+Tambah ke Keranjang
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<footer>
+
+<div class="container">
+
+<div class="footer-bottom">
+
+© 2026 MotoParts Garage
+
+</div>
+
+</div>
+
+</footer>
+
+<script src="js/main.js"></script>
+<script src="js/detail-produk.js"></script>
+
+</body>
+</html>

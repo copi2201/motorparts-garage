@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riwayat Pesanan | Motoparts Garage</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ===== NAVBAR (dirender otomatis oleh renderNavbar() di main.js) ===== -->
+<nav class="navbar">
+    <div class="container">
+        <a href="home-user.html" class="nav-logo">MOTO<span>PARTS</span> GARAGE</a>
+        <ul class="nav-links"><!-- diisi renderNavbar() --></ul>
+        <div class="nav-right"><!-- diisi renderNavbar() --></div>
+    </div>
+</nav>
+
+<section class="page-wrap">
+
+    <div class="container">
+
+        <span class="label-tag">USER</span>
+
+        <h1 class="section-title">Riwayat Pesanan</h1>
+
+        <p class="section-sub">
+            Seluruh transaksi pembelian sparepart dan aksesoris motor yang pernah Anda lakukan.
+        </p>
+
+        <br><br>
+
+        <!-- Diisi otomatis lewat JS dari localStorage["history"] -->
+        <div id="riwayatList"></div>
+
+        <!-- Tampil kalau belum ada transaksi sama sekali -->
+        <div id="riwayatEmpty" class="form-card" style="display:none;text-align:center;padding:60px 20px;">
+            <div style="font-size:3rem;margin-bottom:15px;opacity:.3;">🧾</div>
+            <h3 style="margin-bottom:10px;">Belum ada riwayat pesanan</h3>
+            <p style="color:var(--grey);font-size:.85rem;margin-bottom:25px;">
+                Transaksi yang sudah kamu selesaikan lewat halaman pembayaran akan muncul di sini.
+            </p>
+            <a href="katalog-user.html" class="btn btn-primary">Mulai Belanja</a>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ===== DETAIL MODAL ===== -->
+<div class="modal-overlay" id="detailModal">
+    <div class="modal">
+        <button class="modal-close-btn" id="closeDetail"><i class="fa-solid fa-xmark">✕</i></button>
+        <div class="modal-body" id="detailBody"><!-- diisi JS --></div>
+    </div>
+</div>
+
+<footer>
+    <div class="container">
+        <div class="footer-bottom">
+            <span class="footer-copy">© 2025 MotoParts Garage. Dibuat untuk para bikers Indonesia 🇮🇩</span>
+            <span class="footer-copy">Surabaya, Jawa Timur</span>
+        </div>
+    </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+(function () {
+
+    // Guard: hanya user/admin yang login boleh akses halaman ini
+    if (typeof requireLogin === "function") requireLogin();
+
+    const HISTORY_KEY = "history";
+
+    function getHistory() {
+        try {
+            const data = JSON.parse(localStorage.getItem(HISTORY_KEY));
+            return Array.isArray(data) ? data : [];
+        } catch (e) {
+            console.error("Gagal membaca riwayat transaksi:", e);
+            return [];
+        }
+    }
+
+    // Status dari pembayaran.html selalu "Diproses" saat baru checkout.
+    // Mapping ke style badge yang sudah ada di css/style.css kamu.
+    function statusBadge(status) {
+        const map = {
+            "Diproses": "badge-warning",
+            "Menunggu Pembayaran": "badge-warning",
+            "Dikirim": "badge-info",
+            "Selesai": "badge-success",
+            "Dibatalkan": "badge-danger"
+        };
+        const cls = map[status] || "badge-warning";
+        return `<span class="badge ${cls}">${status || "Diproses"}</span>`;
+    }
+
+    function ringkasanProduk(produk) {
+        if (!Array.isArray(produk) || produk.length === 0) return "Produk tidak tersedia";
+        if (produk.length === 1) {
+            return `${produk[0].name || produk[0].nama || "Produk"} <span style="color:var(--grey)">×${produk[0].qty || 1}</span>`;
+        }
+        const utama = produk[0].name || produk[0].nama || "Produk";
+        return `${utama} <span style="color:var(--grey)">×${produk[0].qty || 1}</span>
+                <span style="color:var(--grey);font-size:.78rem;"> &nbsp;+ ${produk.length - 1} produk lainnya</span>`;
+    }
+
+    function render() {
+        const history  = getHistory();
+        const listEl   = document.getElementById("riwayatList");
+        const emptyEl  = document.getElementById("riwayatEmpty");
+
+        if (history.length === 0) {
+            listEl.innerHTML = "";
+            emptyEl.style.display = "block";
+            return;
+        }
+
+        emptyEl.style.display = "none";
+
+        listEl.innerHTML = history.map((order, idx) => `
+            <div class="form-card">
+
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px;">
+                    <div>
+                        <h2 class="form-card-title" style="margin-bottom:8px;border:none;padding:0;">
+                            ${order.invoice || "-"}
+                        </h2>
+                        <p style="color:var(--grey);font-size:.8rem;">
+                            ${order.tanggal || "-"}
+                        </p>
+                    </div>
+                    ${statusBadge(order.status)}
+                </div>
+
+                <hr style="margin:20px 0;border-color:var(--line);">
+
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:20px;">
+                    <div>
+                        <h3 style="margin-bottom:8px;">${ringkasanProduk(order.produk)}</h3>
+                        <p style="color:var(--grey);font-size:.8rem;">${order.pembayaran || "-"}</p>
+                    </div>
+                    <h2 style="color:var(--red);">${order.total || "-"}</h2>
+                </div>
+
+                <div style="margin-top:25px;text-align:right;">
+                    <button class="btn btn-primary" onclick="window.__lihatDetail(${idx})">
+                        Detail Pesanan
+                    </button>
+                </div>
+
+            </div>
+        `).join("");
+    }
+
+    // ===== DETAIL MODAL =====
+    const modal      = document.getElementById("detailModal");
+    const closeBtn    = document.getElementById("closeDetail");
+    const detailBody  = document.getElementById("detailBody");
+
+    window.__lihatDetail = function (idx) {
+        const history = getHistory();
+        const order = history[idx];
+        if (!order) return;
+
+        const produkRows = (order.produk || []).map(p => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);">
+                <div style="display:flex;align-items:center;gap:12px;">
+                    <img src="${p.img || ''}" alt="${p.name || p.nama || ''}"
+                        style="width:50px;height:50px;object-fit:cover;border-radius:8px;background:#1a1a1a;"
+                        onerror="this.style.visibility='hidden'">
+                    <div>
+                        <strong style="font-size:.85rem;">${p.name || p.nama || "Produk"}</strong><br>
+                        <small style="color:var(--grey);">×${p.qty || 1}</small>
+                    </div>
+                </div>
+                <span style="font-size:.85rem;">${formatRupiah ? formatRupiah((p.price || 0) * (p.qty || 1)) : "Rp" + ((p.price || 0) * (p.qty || 1)).toLocaleString("id-ID")}</span>
+            </div>
+        `).join("");
+
+        const alamat = order.alamat && typeof order.alamat === "object" ? order.alamat : null;
+
+        detailBody.innerHTML = `
+            <h2 class="modal-title">${order.invoice || "-"}</h2>
+            <p style="color:var(--grey);margin-bottom:25px;">${order.tanggal || "-"} ${statusBadge(order.status)}</p>
+
+            <h3 style="margin-bottom:10px;">Produk</h3>
+            ${produkRows || '<p style="color:var(--grey)">Tidak ada data produk.</p>'}
+
+            ${alamat ? `
+            <h3 style="margin:25px 0 10px;">Alamat Pengiriman</h3>
+            <p style="color:var(--grey);line-height:1.6;font-size:.85rem;">
+                ${alamat.nama || "-"} • ${alamat.hp || "-"}<br>
+                ${alamat.alamatLengkap || "-"}<br>
+                ${alamat.kota || "-"}, ${alamat.kodePos || "-"}
+            </p>` : ""}
+
+            ${order.catatan ? `
+            <h3 style="margin:25px 0 10px;">Catatan</h3>
+            <p style="color:var(--grey);font-size:.85rem;">${order.catatan}</p>` : ""}
+
+            <h3 style="margin:25px 0 10px;">Ringkasan Pembayaran</h3>
+            <div style="font-size:.85rem;color:var(--grey);">
+                <div style="display:flex;justify-content:space-between;padding:6px 0;"><span>Subtotal</span><span>${order.subtotal || "-"}</span></div>
+                <div style="display:flex;justify-content:space-between;padding:6px 0;"><span>Ongkir (${order.pengiriman || "-"})</span><span>${order.ongkir || "-"}</span></div>
+                <div style="display:flex;justify-content:space-between;padding:6px 0;"><span>Biaya Admin</span><span>${order.biayaAdmin || "-"}</span></div>
+                <div style="display:flex;justify-content:space-between;padding:6px 0;"><span>Diskon</span><span>${order.diskon || "-"}</span></div>
+                <hr style="margin:10px 0;border-color:var(--line);">
+                <div style="display:flex;justify-content:space-between;padding:6px 0;color:var(--red);font-weight:700;font-size:1rem;">
+                    <span>Total</span><span>${order.total || "-"}</span>
+                </div>
+            </div>
+
+            <p style="color:var(--grey);font-size:.8rem;margin-top:20px;">Metode pembayaran: ${order.pembayaran || "-"}</p>
+        `;
+
+        modal.classList.add("open");
+    };
+
+    closeBtn.addEventListener("click", () => modal.classList.remove("open"));
+    window.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+    render();
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesanan Berhasil | MotoParts Garage</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <style>
+        .success-wrap {
+            min-height: 80vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+        }
+
+        .success-card {
+            max-width: 560px;
+            width: 100%;
+            background: var(--surface, #161616);
+            border: 1px solid var(--line, #2b2b2b);
+            border-radius: 18px;
+            padding: 50px 40px;
+            text-align: center;
+        }
+
+        .success-icon {
+            width: 90px;
+            height: 90px;
+            margin: 0 auto 28px;
+            border-radius: 50%;
+            background: rgba(34, 197, 94, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pop-in 0.45s ease;
+        }
+
+        .success-icon i {
+            font-size: 40px;
+            color: #22c55e;
+        }
+
+        @keyframes pop-in {
+            0%   { transform: scale(0); opacity: 0; }
+            70%  { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        .success-title {
+            font-family: var(--font-display, inherit);
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #fff;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .success-sub {
+            color: #999;
+            font-size: 0.92rem;
+            margin-bottom: 34px;
+            line-height: 1.6;
+        }
+
+        .invoice-box {
+            background: #0f0f0f;
+            border: 1px solid #2b2b2b;
+            border-radius: 14px;
+            padding: 24px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .invoice-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #232323;
+            font-size: 0.85rem;
+        }
+
+        .invoice-row:last-child { border-bottom: none; }
+
+        .invoice-row span:first-child { color: #888; }
+        .invoice-row span:last-child { color: #fff; font-weight: 600; text-align: right; }
+
+        .invoice-status {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 20px;
+            background: rgba(224, 31, 50, 0.15);
+            color: #e01f32;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .invoice-total {
+            font-size: 1.1rem;
+            color: #e01f32 !important;
+        }
+
+        .success-actions {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .success-actions a {
+            flex: 1;
+            min-width: 160px;
+            text-decoration: none;
+            text-align: center;
+            padding: 14px 20px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            transition: 0.2s;
+        }
+
+        .btn-track {
+            background: #e01f32;
+            color: #fff;
+        }
+        .btn-track:hover { background: #b8182a; }
+
+        .btn-home {
+            background: transparent;
+            border: 1px solid #2b2b2b;
+            color: #ccc;
+        }
+        .btn-home:hover { border-color: #555; color: #fff; }
+
+        .empty-state {
+            color: #888;
+            font-size: 0.9rem;
+            line-height: 1.7;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+    <div class="container">
+        <a href="home-user.html" class="nav-logo">MOTO<span>PARTS</span> GARAGE</a>
+        <ul class="nav-links"><!-- diisi renderNavbar() --></ul>
+        <div class="nav-right"><!-- diisi renderNavbar() --></div>
+    </div>
+</nav>
+
+<!-- ================= SUCCESS ================= -->
+<section class="success-wrap">
+    <div class="success-card" id="successCard">
+
+        <div class="success-icon">
+            <i class="fa-solid fa-check"></i>
+        </div>
+
+        <h1 class="success-title">Pesanan Berhasil Dibuat</h1>
+        <p class="success-sub" id="successSub">
+            Terima kasih! Pesananmu sedang kami proses dan akan segera dikirim.
+        </p>
+
+        <div class="invoice-box" id="invoiceBox">
+            <!-- diisi otomatis lewat JS -->
+        </div>
+
+        <div class="success-actions">
+            <a href="history.html" class="btn-track">
+                <i class="fa-solid fa-receipt"></i> Lihat Riwayat
+            </a>
+            <a href="home-user.html" class="btn-home">
+                <i class="fa-solid fa-house"></i> Kembali ke Beranda
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<script src="js/main.js"></script>
+<script>
+(function () {
+    const HISTORY_KEY = "history";
+
+    function getLatestOrder() {
+        try {
+            const history = JSON.parse(localStorage.getItem(HISTORY_KEY)) || [];
+            return history.length > 0 ? history[0] : null;
+        } catch (e) {
+            console.error("Gagal membaca riwayat transaksi:", e);
+            return null;
+        }
+    }
+
+    // Guard: hanya user/admin yang login boleh akses halaman ini
+    if (typeof requireLogin === "function") requireLogin();
+
+    const order = getLatestOrder();
+    const box = document.getElementById("invoiceBox");
+    const sub = document.getElementById("successSub");
+
+    if (!order) {
+        sub.textContent = "Sepertinya belum ada transaksi terbaru yang ditemukan.";
+        box.innerHTML = `
+            <p class="empty-state">
+                Kami tidak menemukan detail pesanan untuk ditampilkan. Kalau kamu baru saja checkout,
+                coba muat ulang halaman riwayat untuk melihat status pesananmu.
+            </p>
+        `;
+        return;
+    }
+
+    const namaPenerima =
+        order.alamat && typeof order.alamat === "object"
+            ? order.alamat.nama
+            : (order.alamat || "-");
+
+    sub.innerHTML = `Terima kasih${namaPenerima ? ", <strong>" + namaPenerima + "</strong>" : ""}!
+        Pesananmu sedang kami proses dan akan segera dikirim.`;
+
+    box.innerHTML = `
+        <div class="invoice-row">
+            <span>No. Invoice</span>
+            <span>${order.invoice || "-"}</span>
+        </div>
+        <div class="invoice-row">
+            <span>Tanggal</span>
+            <span>${order.tanggal || "-"}</span>
+        </div>
+        <div class="invoice-row">
+            <span>Status</span>
+            <span><span class="invoice-status">${order.status || "Diproses"}</span></span>
+        </div>
+        <div class="invoice-row">
+            <span>Metode Pembayaran</span>
+            <span>${order.pembayaran || "-"}</span>
+        </div>
+        ${order.pengiriman ? `
+        <div class="invoice-row">
+            <span>Pengiriman</span>
+            <span>${order.pengiriman}</span>
+        </div>` : ""}
+        <div class="invoice-row">
+            <span>Total Pembayaran</span>
+            <span class="invoice-total">${order.total || "-"}</span>
+        </div>
+    `;
+})();
+</script>
+
+</body>
+</html>

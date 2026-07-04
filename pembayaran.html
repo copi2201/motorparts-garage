@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembayaran — MotoParts Garage</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+</head>
+<body>
+
+<!-- ===== NAVBAR (dirender otomatis oleh renderNavbar() di main.js) ===== -->
+<nav class="navbar">
+  <div class="container">
+    <a href="home-user.html" class="nav-logo">MOTO<span>PARTS</span> GARAGE</a>
+    <ul class="nav-links"><!-- diisi renderNavbar() --></ul>
+    <div class="nav-right"><!-- diisi renderNavbar() --></div>
+  </div>
+</nav>
+
+<!-- ===== HALAMAN PEMBAYARAN ===== -->
+<section class="section" style="padding-top: 120px; min-height: 80vh;">
+  <div class="container">
+    <div class="label-tag">Order</div>
+    <h2 class="section-title">Checkout Pesanan</h2>
+    <p class="section-sub">Periksa kembali alamat, metode pembayaran, dan produk sebelum melakukan transaksi.</p>
+
+    <div class="payment-grid" style="margin-top: 2.5rem;">
+
+      <!-- ===================================================== -->
+      <div>
+
+        <!-- ================= ALAMAT ================= -->
+        <div class="form-card">
+          <h3 class="form-card-title"><i class="fa-solid fa-location-dot"></i> Alamat Pengiriman</h3>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="namaPenerima">Nama Penerima</label>
+              <input type="text" id="namaPenerima" placeholder="Nama Lengkap" required>
+            </div>
+
+            <div class="form-group">
+              <label for="noHp">No. Handphone</label>
+              <input type="tel" id="noHp" placeholder="08xxxxxxxxxx" required>
+            </div>
+
+            <div class="form-group full">
+              <label for="alamatLengkap">Alamat Lengkap</label>
+              <textarea id="alamatLengkap" placeholder="Masukkan alamat lengkap" required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="kota">Kota</label>
+              <input type="text" id="kota" placeholder="Surabaya" required>
+            </div>
+
+            <div class="form-group">
+              <label for="kodePos">Kode Pos</label>
+              <input type="text" id="kodePos" placeholder="60111" required>
+            </div>
+          </div>
+
+          <p id="addressError" class="form-error" style="display:none;color:#e01f32;margin-top:10px;">
+            Mohon lengkapi semua data alamat sebelum melanjutkan.
+          </p>
+        </div>
+
+        <!-- ================= PRODUK ================= -->
+        <div class="form-card">
+          <h3 class="form-card-title"><i class="fa-solid fa-cart-shopping"></i> Produk Dibeli</h3>
+
+          <table>
+            <thead>
+              <tr><th>Produk</th><th>Harga</th><th>Qty</th><th>Subtotal</th></tr>
+            </thead>
+            <tbody id="produkTableBody"><!-- diisi JS --></tbody>
+          </table>
+
+          <p id="emptyCartMsg" style="display:none;color:#999;margin-top:15px;text-align:center;">
+            Keranjang kamu masih kosong. <a href="katalog-user.html" style="color:#e01f32;">Belanja sekarang</a>.
+          </p>
+        </div>
+
+        <!-- ================= PENGIRIMAN ================= -->
+        <div class="form-card">
+          <h3 class="form-card-title"><i class="fa-solid fa-truck"></i> Metode Pengiriman</h3>
+
+          <div class="form-group">
+            <label><input type="radio" name="ongkir" value="20000" data-label="JNE REG (2-3 Hari)" checked> JNE REG (2-3 Hari) — Rp20.000</label>
+          </div>
+          <div class="form-group">
+            <label><input type="radio" name="ongkir" value="18000" data-label="J&T Express"> J&amp;T Express — Rp18.000</label>
+          </div>
+          <div class="form-group">
+            <label><input type="radio" name="ongkir" value="16000" data-label="SiCepat"> SiCepat — Rp16.000</label>
+          </div>
+          <div class="form-group">
+            <label><input type="radio" name="ongkir" value="19000" data-label="AnterAja"> AnterAja — Rp19.000</label>
+          </div>
+
+          <p id="freeOngkirNote" style="display:none;color:#22c55e;font-size:0.8rem;margin-top:12px;">
+            🎉 Pesananmu memenuhi syarat GRATIS ONGKIR (belanja di atas Rp500.000)
+          </p>
+        </div>
+
+        <!-- ================= METODE PEMBAYARAN ================= -->
+        <div class="form-card">
+          <h3 class="form-card-title"><i class="fa-solid fa-credit-card"></i> Metode Pembayaran</h3>
+
+          <h4 style="margin-bottom:15px;color:#fff;">E-Wallet</h4>
+          <div class="form-group"><label><input type="radio" name="payment" value="dana" data-group="ewallet" checked> Dana</label></div>
+          <div class="form-group"><label><input type="radio" name="payment" value="ovo" data-group="ewallet"> OVO</label></div>
+          <div class="form-group"><label><input type="radio" name="payment" value="gopay" data-group="ewallet"> GoPay</label></div>
+          <div class="form-group"><label><input type="radio" name="payment" value="shopeepay" data-group="ewallet"> ShopeePay</label></div>
+          <div class="form-group"><label><input type="radio" name="payment" value="linkaja" data-group="ewallet"> LinkAja</label></div>
+
+          <hr style="margin:25px 0;border-color:#2b2b2b;">
+
+          <h4 style="margin-bottom:15px;color:#fff;">Transfer Bank</h4>
+          <div class="form-group"><label><input type="radio" name="payment" value="bca" data-group="transfer"> Bank BCA</label></div>
+          <div class="form-group"><label><input type="radio" name="payment" value="bri" data-group="transfer"> Bank BRI</label></div>
+          <div class="form-group"><label><input type="radio" name="payment" value="mandiri" data-group="transfer"> Bank Mandiri</label></div>
+          <div class="form-group"><label><input type="radio" name="payment" value="bni" data-group="transfer"> Bank BNI</label></div>
+
+          <hr style="margin:25px 0;border-color:#2b2b2b;">
+
+          <h4 style="margin-bottom:15px;color:#fff;">Virtual Account</h4>
+          <div class="form-group"><label><input type="radio" name="payment" value="bcava" data-group="va"> BCA Virtual Account</label></div>
+          <div class="form-group"><label><input type="radio" name="payment" value="briva" data-group="va"> BRI Virtual Account</label></div>
+          <div class="form-group"><label><input type="radio" name="payment" value="mandiriva" data-group="va"> Mandiri Virtual Account</label></div>
+          <div class="form-group"><label><input type="radio" name="payment" value="bniva" data-group="va"> BNI Virtual Account</label></div>
+
+          <hr style="margin:25px 0;border-color:#2b2b2b;">
+
+          <h4 style="margin-bottom:15px;color:#fff;">Gerai Retail</h4>
+          <div class="form-group"><label><input type="radio" name="payment" value="indomaret" data-group="retail"> Indomaret</label></div>
+          <div class="form-group"><label><input type="radio" name="payment" value="alfamart" data-group="retail"> Alfamart</label></div>
+
+          <hr style="margin:25px 0;border-color:#2b2b2b;">
+
+          <h4 style="margin-bottom:15px;color:#fff;">QRIS</h4>
+          <div class="form-group">
+            <label><input type="radio" name="payment" value="qris" data-group="qris"> QRIS Semua E-Wallet</label>
+          </div>
+
+          <div id="qrisBox" style="display:none;margin-top:20px;">
+            <img src="img/qris.png" style="width:250px;border-radius:15px;" alt="QRIS MotoParts Garage"
+              onerror="this.style.display='none'; document.getElementById('qrisMissing').style.display='block';">
+            <p id="qrisMissing" style="display:none;color:#e01f32;font-size:0.78rem;">
+              ⚠ Gambar QRIS belum ditemukan di <code>img/qris.png</code>. Taruh foto QRIS kamu di folder itu dengan nama file persis "qris.png".
+            </p>
+            <p style="margin-top:15px;color:#999;">Silakan scan QRIS menggunakan aplikasi pembayaran favorit Anda.</p>
+          </div>
+        </div>
+
+        <!-- ================= CATATAN ================= -->
+        <div class="form-card">
+          <h3 class="form-card-title"><i class="fa-solid fa-note-sticky"></i> Catatan Untuk Penjual</h3>
+          <textarea id="catatanPenjual" placeholder="Contoh : Packing yang rapi ya kak 😊" style="min-height:120px;"></textarea>
+        </div>
+
+      </div>
+
+      <!-- ===================================================== -->
+      <!-- KOLOM KANAN -->
+      <!-- ===================================================== -->
+      <aside>
+        <div class="form-card">
+          <h3 class="form-card-title">Ringkasan Belanja</h3>
+
+          <div class="cart-total-row"><span>Subtotal</span><strong id="sumSubtotal">Rp0</strong></div>
+          <div class="cart-total-row"><span>Ongkir</span><strong id="sumOngkir">Rp0</strong></div>
+          <div class="cart-total-row"><span>Biaya Admin</span><strong id="sumAdmin">Rp0</strong></div>
+          <div class="cart-total-row"><span>Diskon</span><strong id="sumDiskon">- Rp0</strong></div>
+
+          <hr style="margin:20px 0;border-color:#2b2b2b;">
+
+          <div class="cart-total-row">
+            <h3>Total</h3>
+            <h2 style="color:#e01f32;" id="sumTotal">Rp0</h2>
+          </div>
+
+          <button class="btn-checkout" id="btnBayar">Bayar Sekarang</button>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== MODAL PEMBAYARAN ===== -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal">
+    <button class="modal-close-btn" id="closePayment"><i class="fa-solid fa-xmark"></i></button>
+
+    <div class="modal-body">
+      <h2 class="modal-title">Selesaikan Pembayaran</h2>
+      <p style="color:#999;margin-bottom:30px;">Silakan selesaikan pembayaran sesuai metode yang dipilih.</p>
+
+      <div id="payment-qris" class="payment-content" style="display:none;">
+        <img src="img/qris.png" style="width:260px;margin:auto;display:block;border-radius:15px;" alt="QRIS"
+          onerror="this.style.display='none';">
+        <h3 style="margin-top:25px;text-align:center;">Scan QRIS</h3>
+        <p style="text-align:center;color:#999;">Gunakan aplikasi Dana, OVO, GoPay, ShopeePay, Mobile Banking ataupun aplikasi QRIS lainnya.</p>
+      </div>
+
+      <div id="payment-transfer" class="payment-content" style="display:none;">
+        <h3 style="margin-bottom:20px;">Transfer Bank</h3>
+        <div class="spec-grid">
+          <div class="spec-item"><div class="spec-label">Bank</div><div class="spec-val" id="bankName">BCA</div></div>
+          <div class="spec-item"><div class="spec-label">Nomor Rekening</div><div class="spec-val">1234567890</div></div>
+          <div class="spec-item"><div class="spec-label">Atas Nama</div><div class="spec-val">MotoParts Garage</div></div>
+          <div class="spec-item"><div class="spec-label">Nominal</div><div class="spec-val" id="transferNominal">Rp0</div></div>
+        </div>
+      </div>
+
+      <div id="payment-va" class="payment-content" style="display:none;">
+        <h3>Virtual Account</h3>
+        <div class="spec-grid">
+          <div class="spec-item"><div class="spec-label">Nomor VA</div><div class="spec-val" id="vaNumber">880812839123981</div></div>
+          <div class="spec-item"><div class="spec-label">Nominal</div><div class="spec-val" id="vaNominal">Rp0</div></div>
+          <div class="spec-item"><div class="spec-label">Expired</div><div class="spec-val">23:59 WIB</div></div>
+        </div>
+      </div>
+
+      <div id="payment-retail" class="payment-content" style="display:none;">
+        <h3>Kode Pembayaran</h3>
+        <div class="spec-grid">
+          <div class="spec-item"><div class="spec-label">Kode</div><div class="spec-val" id="retailCode">IND84329823</div></div>
+          <div class="spec-item"><div class="spec-label">Nominal</div><div class="spec-val" id="retailNominal">Rp0</div></div>
+          <div class="spec-item"><div class="spec-label">Berlaku</div><div class="spec-val">24 Jam</div></div>
+        </div>
+        <p style="margin-top:20px;color:#999;">Tunjukkan kode pembayaran kepada kasir Indomaret / Alfamart.</p>
+      </div>
+
+      <div id="payment-ewallet" class="payment-content" style="display:none;">
+        <h3>Pembayaran E-Wallet</h3>
+        <p style="color:#999;margin-top:15px;">Setelah menekan tombol di bawah, Anda akan diarahkan ke aplikasi E-Wallet yang dipilih.</p>
+        <div class="spec-grid" style="margin-top:15px;">
+          <div class="spec-item"><div class="spec-label">Nominal</div><div class="spec-val" id="ewalletNominal">Rp0</div></div>
+        </div>
+      </div>
+
+      <button class="btn-add-to-cart" style="margin-top:35px;" id="finishPayment">Saya Sudah Bayar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOAST (dipakai showToast() dari main.js) ===== -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toast-text"></span>
+</div>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom">
+      <span class="footer-copy">© 2025 MotoParts Garage. Dibuat untuk para bikers Indonesia 🇮🇩</span>
+      <span class="footer-copy">Surabaya, Jawa Timur</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+<script>
+(function () {
+
+  const ADMIN_FEE       = 2500;
+  const DISCOUNT        = 0;
+  const FREE_ONGKIR_MIN = 500000;
+
+  // Guard: hanya user/admin yang login boleh akses halaman ini
+  if (typeof requireLogin === "function") requireLogin();
+
+  function getCheckoutItems() {
+    try {
+      const data = JSON.parse(localStorage.getItem("checkoutItems"));
+      return Array.isArray(data) ? data : [];
+    } catch (e) {
+      console.error("Gagal membaca checkoutItems:", e);
+      return [];
+    }
+  }
+
+  const items = getCheckoutItems();
+  let subtotal = 0;
+
+  const tbody     = document.getElementById("produkTableBody");
+  const emptyMsg  = document.getElementById("emptyCartMsg");
+  const btnBayar  = document.getElementById("btnBayar");
+
+  if (items.length === 0) {
+    emptyMsg.style.display = "block";
+    btnBayar.disabled = true;
+    btnBayar.style.opacity = "0.5";
+    btnBayar.style.cursor = "not-allowed";
+  } else {
+    items.forEach((item) => {
+      const harga = Number(item.price) || 0;
+      const qty   = Number(item.qty) || 1;
+      const totalItem = harga * qty;
+      subtotal += totalItem;
+
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>
+          <div style="display:flex;gap:15px;align-items:center">
+            <img src="${item.img || ''}" alt="${item.name || 'Produk'}"
+              style="width:70px;height:70px;object-fit:cover;border-radius:10px"
+              onerror="this.style.background='#1a1a1a'; this.src='';">
+            <div>
+              <strong>${item.name || 'Produk'}</strong><br>
+              <small>${item.brand || ''}</small>
+            </div>
+          </div>
+        </td>
+        <td>${formatRupiah(harga)}</td>
+        <td>${qty}</td>
+        <td>${formatRupiah(totalItem)}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  if (subtotal >= FREE_ONGKIR_MIN) {
+    document.getElementById("freeOngkirNote").style.display = "block";
+  }
+
+  function getOngkir() {
+    if (subtotal >= FREE_ONGKIR_MIN) return 0;
+    const checked = document.querySelector('input[name="ongkir"]:checked');
+    return checked ? Number(checked.value) : 0;
+  }
+
+  function updateSummary() {
+    const ongkir = getOngkir();
+    const total  = subtotal + ongkir + ADMIN_FEE - DISCOUNT;
+
+    document.getElementById("sumSubtotal").textContent = formatRupiah(subtotal);
+    document.getElementById("sumOngkir").textContent =
+      (ongkir === 0 && subtotal >= FREE_ONGKIR_MIN) ? "GRATIS" : formatRupiah(ongkir);
+    document.getElementById("sumAdmin").textContent  = formatRupiah(ADMIN_FEE);
+    document.getElementById("sumDiskon").textContent = "- " + formatRupiah(DISCOUNT);
+    document.getElementById("sumTotal").textContent  = formatRupiah(total);
+
+    return total;
+  }
+
+  let currentTotal = updateSummary();
+
+  document.querySelectorAll('input[name="ongkir"]').forEach((radio) => {
+    radio.addEventListener("change", () => { currentTotal = updateSummary(); });
+  });
+
+  function isAddressValid() {
+    const fields = ["namaPenerima", "noHp", "alamatLengkap", "kota", "kodePos"];
+    return fields.every((id) => document.getElementById(id).value.trim() !== "");
+  }
+
+  const modal        = document.getElementById("paymentModal");
+  const closeBtn      = document.getElementById("closePayment");
+  const addressError  = document.getElementById("addressError");
+  const qrisBox        = document.getElementById("qrisBox");
+
+  function getSelectedPaymentGroup() {
+    const checked = document.querySelector('input[name="payment"]:checked');
+    return checked ? checked.dataset.group : null;
+  }
+
+  btnBayar.addEventListener("click", () => {
+    if (items.length === 0) return;
+
+    if (!isAddressValid()) {
+      addressError.style.display = "block";
+      addressError.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    addressError.style.display = "none";
+
+    const group   = getSelectedPaymentGroup();
+    const checked = document.querySelector('input[name="payment"]:checked');
+
+    document.querySelectorAll(".payment-content").forEach((el) => (el.style.display = "none"));
+
+    document.getElementById("transferNominal").textContent = formatRupiah(currentTotal);
+    document.getElementById("vaNominal").textContent       = formatRupiah(currentTotal);
+    document.getElementById("retailNominal").textContent   = formatRupiah(currentTotal);
+    document.getElementById("ewalletNominal").textContent  = formatRupiah(currentTotal);
+
+    if (group === "qris") {
+      document.getElementById("payment-qris").style.display = "block";
+    } else if (group === "ewallet") {
+      document.getElementById("payment-ewallet").style.display = "block";
+    } else if (group === "transfer") {
+      document.getElementById("payment-transfer").style.display = "block";
+      document.getElementById("bankName").textContent = checked.value.toUpperCase();
+    } else if (group === "va") {
+      document.getElementById("payment-va").style.display = "block";
+    } else if (group === "retail") {
+      document.getElementById("payment-retail").style.display = "block";
+    }
+
+    modal.classList.add("open");
+  });
+
+  closeBtn.addEventListener("click", () => modal.classList.remove("open"));
+  window.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
+
+  document.querySelectorAll('input[name="payment"]').forEach((r) => {
+    r.addEventListener("change", function () {
+      qrisBox.style.display = this.value === "qris" ? "block" : "none";
+    });
+  });
+
+  function generateInvoice() {
+    const now = new Date();
+    return "INV" + now.getFullYear() +
+      String(now.getMonth() + 1).padStart(2, "0") +
+      String(now.getDate()).padStart(2, "0") +
+      Math.floor(Math.random() * 9000 + 1000);
+  }
+
+  document.getElementById("finishPayment").addEventListener("click", function () {
+    const checked = document.querySelector('input[name="payment"]:checked');
+    const metodeLabel = checked ? checked.parentElement.textContent.trim() : "-";
+    const ongkirChecked = document.querySelector('input[name="ongkir"]:checked');
+
+    const transaksi = {
+      invoice: generateInvoice(),
+      tanggal: new Date().toLocaleString("id-ID"),
+      status: "Diproses",
+      pembayaran: metodeLabel,
+      pengiriman: ongkirChecked ? ongkirChecked.dataset.label : "-",
+      subtotal: formatRupiah(subtotal),
+      ongkir: formatRupiah(getOngkir()),
+      biayaAdmin: formatRupiah(ADMIN_FEE),
+      diskon: formatRupiah(DISCOUNT),
+      total: formatRupiah(currentTotal),
+      alamat: {
+        nama: document.getElementById("namaPenerima").value,
+        hp: document.getElementById("noHp").value,
+        alamatLengkap: document.getElementById("alamatLengkap").value,
+        kota: document.getElementById("kota").value,
+        kodePos: document.getElementById("kodePos").value
+      },
+      catatan: document.getElementById("catatanPenjual").value,
+      produk: items
+    };
+
+    // Simpan ke riwayat transaksi
+    let history = [];
+    try { history = JSON.parse(localStorage.getItem("history")) || []; } catch (e) { history = []; }
+    history.unshift(transaksi);
+    localStorage.setItem("history", JSON.stringify(history));
+
+    // ===== KOSONGKAN KERANJANG ASLI =====
+    // cart adalah variabel global dari main.js, motoparts_cart adalah key localStorage-nya.
+    cart = [];
+    saveCart();          // ini yang menulis ulang localStorage["motoparts_cart"] jadi []
+    updateCartUI();       // refresh badge angka keranjang di navbar seketika
+
+    localStorage.removeItem("checkoutItems");
+
+    this.textContent = "Memproses...";
+    this.disabled = true;
+
+    setTimeout(() => { window.location.href = "success.html"; }, 1800);
+  });
+
+})();
+</script>
+
+</body>
+</html>

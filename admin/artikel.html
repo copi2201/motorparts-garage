@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelola Artikel | MotoParts Garage</title>
+
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/dashboard.css">
+    <link rel="stylesheet" href="../css/admin.css">
+
+    <style>
+        .badge {
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-terbit { background: rgba(34,197,94,0.18); color: #4ade80; }
+        .badge-draft  { background: rgba(148,163,184,0.18); color: #94a3b8; }
+
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: #8a93a3;
+        }
+
+        /* ===== Modal form tambah/edit artikel ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal-box {
+            background: #161B22;
+            border: 1px solid #2B313C;
+            border-radius: 12px;
+            padding: 28px;
+            width: 100%;
+            max-width: 480px;
+        }
+        .modal-box h2 {
+            margin-bottom: 20px;
+            font-size: 1.3rem;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-size: 0.82rem;
+            color: #8a93a3;
+            margin-bottom: 6px;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            background: #0d1117;
+            border: 1px solid #2B313C;
+            border-radius: 6px;
+            padding: 10px 12px;
+            color: #fff;
+            font-size: 0.88rem;
+            font-family: inherit;
+        }
+        .form-group textarea { resize: vertical; min-height: 70px; }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #2B313C;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <h2>MotoParts</h2>
+
+        <ul>
+            <li><a href="../dashboard.html">Dashboard</a></li>
+            <li><a href="produk.html">Kelola Produk</a></li>
+            <li><a class="active" href="#">Kelola Artikel</a></li>
+            <li><a href="pengguna.html">Kelola Pengguna</a></li>
+            <li><a href="transaksi.html">Kelola Transaksi</a></li>
+            <li><a href="../index.html">Logout</a></li>
+        </ul>
+
+    </aside>
+
+    <main class="content">
+
+        <div class="page-header">
+            <h1>Kelola Artikel</h1>
+            <button class="btn btn-primary" onclick="openForm()">+ Tambah Artikel</button>
+        </div>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Judul</th>
+                    <th>Kategori</th>
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody id="artikel-tbody">
+                <!-- diisi otomatis lewat script di bawah -->
+            </tbody>
+
+        </table>
+
+    </main>
+
+</div>
+
+<!-- Modal Tambah/Edit Artikel -->
+<div class="modal-overlay" id="modal-overlay">
+    <div class="modal-box">
+        <h2 id="modal-title">Tambah Artikel</h2>
+
+        <input type="hidden" id="f-id">
+
+        <div class="form-group">
+            <label>Judul Artikel</label>
+            <input type="text" id="f-title" placeholder="Mis. 5 Tanda Oli Wajib Diganti">
+        </div>
+
+        <div class="form-group">
+            <label>Kategori</label>
+            <select id="f-category">
+                <option value="Perawatan">Perawatan</option>
+                <option value="Tips">Tips</option>
+                <option value="Berita">Berita</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Ringkasan</label>
+            <textarea id="f-excerpt" placeholder="Ringkasan singkat artikel..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Status</label>
+            <select id="f-status">
+                <option value="terbit">Terbit (tampil di halaman user)</option>
+                <option value="draft">Draft (disimpan, belum tampil)</option>
+            </select>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeForm()">Batal</button>
+            <button class="btn btn-primary" onclick="saveArticle()">Simpan</button>
+        </div>
+    </div>
+</div>
+
+<script src="../js/main.js"></script>
+<script>
+(function () {
+    if (typeof requireAdmin === 'function') requireAdmin();
+
+    function renderTable() {
+        const list = getArticlesDB();
+        const tbody = document.getElementById('artikel-tbody');
+
+        if (list.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">Belum ada artikel. Klik "+ Tambah Artikel" untuk membuat yang pertama.</div></td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = list.map((a, i) => {
+            const tanggal = new Date(a.date).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+            return `
+                <tr>
+                    <td>${i + 1}</td>
+                    <td>${a.title}</td>
+                    <td>${a.category}</td>
+                    <td>${tanggal}</td>
+                    <td><span class="badge ${a.status === 'terbit' ? 'badge-terbit' : 'badge-draft'}">${a.status === 'terbit' ? 'Terbit' : 'Draft'}</span></td>
+                    <td>
+                        <button class="edit" onclick="editArticle(${a.id})">Edit</button>
+                        <button class="hapus" onclick="deleteArticle(${a.id})">Hapus</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    window.openForm = function () {
+        document.getElementById('modal-title').textContent = 'Tambah Artikel';
+        document.getElementById('f-id').value = '';
+        document.getElementById('f-title').value = '';
+        document.getElementById('f-category').value = 'Perawatan';
+        document.getElementById('f-excerpt').value = '';
+        document.getElementById('f-status').value = 'terbit';
+        document.getElementById('modal-overlay').classList.add('open');
+    };
+
+    window.closeForm = function () {
+        document.getElementById('modal-overlay').classList.remove('open');
+    };
+
+    window.editArticle = function (id) {
+        const list = getArticlesDB();
+        const a = list.find(x => x.id === id);
+        if (!a) return;
+        document.getElementById('modal-title').textContent = 'Edit Artikel';
+        document.getElementById('f-id').value = a.id;
+        document.getElementById('f-title').value = a.title;
+        document.getElementById('f-category').value = a.category;
+        document.getElementById('f-excerpt').value = a.excerpt;
+        document.getElementById('f-status').value = a.status;
+        document.getElementById('modal-overlay').classList.add('open');
+    };
+
+    window.saveArticle = function () {
+        const title = document.getElementById('f-title').value.trim();
+        if (!title) {
+            alert('Judul artikel wajib diisi.');
+            return;
+        }
+
+        const id = document.getElementById('f-id').value;
+        const list = getArticlesDB();
+
+        const data = {
+            title,
+            category: document.getElementById('f-category').value,
+            excerpt: document.getElementById('f-excerpt').value.trim(),
+            status: document.getElementById('f-status').value,
+        };
+
+        if (id) {
+            const a = list.find(x => x.id === parseInt(id, 10));
+            if (a) Object.assign(a, data);
+        } else {
+            const newId = list.length ? Math.max(...list.map(x => x.id)) + 1 : 1;
+            list.unshift({ id: newId, date: new Date().toISOString(), ...data });
+        }
+
+        saveArticlesDB(list);
+        closeForm();
+        renderTable();
+    };
+
+    window.deleteArticle = function (id) {
+        if (!confirm('Hapus artikel ini?')) return;
+        const list = getArticlesDB().filter(a => a.id !== id);
+        saveArticlesDB(list);
+        renderTable();
+    };
+
+    document.getElementById('modal-overlay').addEventListener('click', e => {
+        if (e.target.id === 'modal-overlay') closeForm();
+    });
+
+    renderTable();
+})();
+</script>
+
+</body>
+</html>
