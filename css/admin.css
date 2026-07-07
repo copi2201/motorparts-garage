@@ -85,3 +85,13 @@ tr:hover{
     background:#1E2530;
 
 }
+
+@media (max-width: 768px) {
+  /* Catatan: idealnya di HTML, tabel dibungkus
+     <div class="table-scroll"> ... </div>
+     lalu tambahkan: .table-scroll { overflow-x: auto; } */
+  table { min-width: 620px; }
+  th, td { padding: 12px; font-size: 0.85rem; }
+  .edit, .hapus { padding: 6px 10px; font-size: 0.78rem; }
+  .page-header { flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+}

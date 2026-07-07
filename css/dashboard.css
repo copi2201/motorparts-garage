@@ -161,3 +161,13 @@ grid-template-columns:1fr;
 }
 
 }
+@media (max-width: 768px) {
+  .sidebar { padding: 20px; }
+  .content { padding: 22px; }
+}
+ 
+@media (max-width: 480px) {
+  .card { padding: 20px; }
+  .card span { font-size: 30px; }
+  .content h1 { font-size: 1.3rem; }
+}

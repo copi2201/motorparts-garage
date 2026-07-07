@@ -1604,3 +1604,100 @@ select option { background: var(--surface2); }
     font-size:1.7rem;
     font-weight:700;
 } 
+
+/* ============================================
+   TAMBAHAN MOBILE RESPONSIVE
+   Tempel blok ini di PALING BAWAH style.css
+   Tidak mengubah rule yang sudah ada,
+   hanya menambahkan override khusus mobile.
+   ============================================ */
+
+/* ---- TABLET / MOBILE BESAR (max-width: 768px) ---- */
+@media (max-width: 768px) {
+
+  /* Hero image Vespa jadi fluid, bukan fixed 520px */
+  .hero-image { height: 340px; }
+  .hero-image .vespa { width: 260px; }
+  .hero-bg-circle { width: 280px; height: 280px; }
+  .hero-glow { width: 220px; height: 220px; filter: blur(60px); }
+  .hero-image::before { width: 300px; height: 300px; }
+  .hero-image::after { bottom: 35px; width: 160px; height: 20px; filter: blur(12px); }
+
+  /* Detail produk jadi 1 kolom & padding lebih kecil */
+  .detail-page { padding-top: 90px; }
+  .detail-wrapper { gap: 30px; }
+  .detail-image { padding: 20px; border-radius: 14px; }
+  .detail-price { font-size: 30px; margin: 18px 0; }
+  .detail-action { flex-wrap: wrap; gap: 12px; }
+
+  /* Artikel detail */
+  .detail-banner { height: 220px; border-radius: 14px; margin-bottom: 20px; }
+  #artikel-judul { font-size: 26px; margin-bottom: 16px; }
+  #artikel-isi { font-size: 15px; line-height: 1.8; margin-bottom: 28px; }
+  .artikel-meta { gap: 12px; flex-wrap: wrap; margin: 14px 0; }
+
+  /* Admin dashboard */
+  .admin-content { padding: 1.25rem; }
+  .admin-page-title { font-size: 1.25rem; }
+  .kpi-card { padding: 1rem; }
+  .kpi-val { font-size: 1.3rem; }
+
+  /* Tabel jadi bisa discroll horizontal, bukan meluber */
+  .data-table-wrap { overflow-x: auto; }
+  .data-table-wrap table { min-width: 640px; }
+
+  /* Form / halaman pembayaran */
+  .form-card { padding: 1.25rem; }
+  .form-card-title { font-size: 0.9rem; margin-bottom: 1.1rem; }
+
+  /* Riwayat pesanan */
+  .history-header, .history-product { gap: 12px; }
+  .history-footer { text-align: left; }
+  .history-price { font-size: 1.35rem; }
+
+  /* Modal detail produk */
+  .modal-body { padding: 1.25rem; }
+  .modal-title { font-size: 1.2rem; }
+  .modal-price { font-size: 1.5rem; margin-bottom: 1.1rem; }
+  .spec-grid { grid-template-columns: 1fr; }
+
+  /* Artikel grid & featured card supaya tidak makan tempat berlebih */
+  .art-card.featured .art-img,
+  .art-card.featured .art-img-placeholder { height: 200px; }
+  .art-card.featured .art-title { font-size: 1.1rem; }
+}
+
+/* ---- MOBILE KECIL (max-width: 480px) ---- */
+@media (max-width: 480px) {
+
+  .container { padding: 0 1rem; }
+
+  /* Katalog & produk full 1 kolom di layar sangat sempit */
+  .prod-grid { grid-template-columns: 1fr; }
+  .cat-grid { grid-template-columns: 1fr; }
+
+  /* KPI dashboard jadi 1 kolom */
+  .kpi-grid { grid-template-columns: 1fr; }
+
+  /* Hero image lebih kecil lagi */
+  .hero-image { height: 260px; }
+  .hero-image .vespa { width: 190px; }
+  .hero-bg-circle { width: 200px; height: 200px; }
+  .hero-glow { width: 160px; height: 160px; }
+
+  /* Detail produk spec 1 kolom (untuk device sangat sempit) */
+  .detail-price { font-size: 26px; }
+  .qty-box button { width: 36px; height: 36px; font-size: 16px; }
+  .qty-box span { font-size: 18px; }
+
+  /* Artikel detail */
+  .detail-banner { height: 170px; }
+  #artikel-judul { font-size: 21px; }
+
+  /* Cart drawer header/body padding lebih rapat */
+  .cart-head, .cart-foot { padding: 1rem; }
+  .cart-body { padding: 0.75rem 1rem; }
+
+  /* Toast notif tidak terlalu lebar & menempel tepi */
+  .toast { right: 1rem; left: 1rem; max-width: none; bottom: 1rem; }
+}

@@ -158,3 +158,15 @@ RESPONSIVE
     }
 
 }
+
+@media (max-width: 480px) {
+  .section-title { margin-bottom: 32px; }
+  .section-title h2 { font-size: 24px; }
+  .category-card img { height: 130px; }
+  .category-card h3 { padding: 14px; font-size: 16px; }
+  .feature-card { padding: 22px; }
+  .feature-card h3 { font-size: 18px; }
+  .feature-card p { line-height: 24px; font-size: 0.9rem; }
+  .footer { padding: 40px 16px; margin-top: 50px; }
+  .footer h2 { font-size: 24px; }
+}
