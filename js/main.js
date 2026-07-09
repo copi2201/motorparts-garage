@@ -114,7 +114,7 @@ function doLogout() {
   localStorage.removeItem('motoparts_role');
   localStorage.removeItem('motoparts_user');
   // Cart tetap tersimpan — tergantung kebutuhan, hapus baris ini kalau mau cart ikut reset
-  window.location.href = 'index.html';
+  window.location.href = 'http://localhost/landing-cms/';
 }
 
 // ============================================
@@ -204,7 +204,7 @@ function requireLogin() {
  */
 function requireAdmin() {
   if (!isAdmin()) {
-    window.location.href = 'index.html';
+    window.location.href = 'http://localhost/landing-cms/';
   }
 }
 
